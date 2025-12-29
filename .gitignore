@@ -2,5 +2,21 @@
 /vendorstorage
 /vendor
 /node_modules
-/storage
+
+# Storage
+/storage/**
+!/storage/
+!/storage/app/
+!/storage/app/evidencias/
+!/storage/app/.gitignore
+
+# Evidencias: solo carpeta
+/storage/app/evidencias/*
+!/storage/app/evidencias/.gitkeep
+
+# Ignorar storage generado
+/storage/app/public/
+/storage/framework/
+/storage/logs/
+
 /public/build
