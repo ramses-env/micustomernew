@@ -1,0 +1,65 @@
+import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+
+export default defineConfig({
+    plugins: [
+        laravel({
+            input: [
+                // Recuros .css
+                'resources/css/global.css',
+                'resources/css/login.css',
+                'resources/css/normalize.css',
+                'resources/css/bienvenida.css',
+                'resources/css/unidadNegocio.css',
+                'resources/css/menuModulos.css',
+                'resources/css/estatus.css',
+                'resources/css/ticket.css',
+                'resources/css/plantillaFormularios.css',
+                'resources/css/modalCodigoConfirmacion.css',
+                'resources/css/accionesAdmin.css',
+                'resources/css/asignar.css',
+                'resources/css/estadisticas.css',
+                'resources/css/visualizar.css',
+                'resources/css/filtroFecha.css',
+                'resources/css/Mantenimiento/main.css',
+
+
+                // Recursos .js
+                'resources/js/app.js',
+                'resources/js/busquedaHabitaciones.js',
+                'resources/js/busqueda.js',
+                'resources/js/abrirModal.js',
+                'resources/js/erroresFormulario.js',
+                'resources/js/verTicket.js',
+                'resources/js/permitirCaracter.js',
+                'resources/js/general.js',
+                'resources/js/filtroFecha.js',
+                'resources/js/errores.js',
+                'resources/js/bootstrap.js',
+                'resources/js/abrirSoporte.js',
+                'resources/js/abrirOpcionesAdmin.js',
+                'resources/js/menuHamburguesa.js',
+                'resources/js/ticketsForm.js',
+                'resources/js/Tickets/retrasados.js',
+                'resources/js/Buscador/index.js',
+                'resources/js/Loader/index.js',
+                'resources/js/Mantenimiento/form.js',
+                'resources/js/Mantenimiento/index.js',
+                'resources/js/Mantenimiento/render.js',
+                'resources/js/StatesBar/index.js',
+                'resources/js/Tickets/index.js',
+                'resources/js/Tickets/render.js',
+                'resources/js/utils/intervalManager.js',
+                'resources/js/utils/strategyPatternTicket.js',
+                'resources/js/utils/modal.js',
+                'resources/js/utils/index.js',
+                'resources/js/Tecnologia/form.js',
+                'resources/js/Tecnologia/index.js',
+                'resources/js/Tecnologia/render.js',
+                'resources/js/layout/menu.js',
+                    'resources/js/Tickets/form.js',
+            ],
+            refresh: true,
+        }),
+    ],
+});

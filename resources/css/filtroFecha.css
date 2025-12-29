@@ -1,0 +1,84 @@
+.filtroFecha {
+  display: flex;
+  justify-content: center;
+  width: 91%;
+  max-width: 1440px;
+  margin: 20px auto;
+}
+.filtroFecha form {
+  display: flex;
+  gap: 10px;
+  background-color: #fff;
+  color: #333;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.filtroFecha button {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: none;
+  background-color: var(--dorado);
+  color: #fff;
+  cursor: pointer;
+  font-size: 16px;
+}
+.filtroFecha button:hover {
+  background-color: var(--azul-marino);
+}
+input[type="date"],
+input[type="text"],
+select {
+  border: 1px solid var(--dorado);
+  border-radius: 20px;
+  padding: 10px 15px;
+  line-height: 1.5;
+  cursor: pointer;
+  background-color: #fff;
+  color: var(--gris-oscuro);
+  font-size: 16px;
+  flex: 1;
+}
+input[type="date"]:hover,
+input[type="text"]:hover {
+  border-color: #999;
+}
+input[type="date"]:focus,
+input[type="text"]:focus {
+  outline: none;
+  border-color: #666;
+  box-shadow: 0 0 5px #ccc;
+}
+@media (max-width: 768px) {
+  .filtroFecha form {
+    gap: 5px;
+  }
+  .filtroFecha button {
+    font-size: 14px;
+    padding: 8px 15px;
+  }
+  input[type="date"],
+  input[type="text"],
+  select {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 480px) {
+  .filtroFecha {
+    width: 100%;
+    padding: 10px;
+  }
+  .filtroFecha form {
+    gap: 5px;
+  }
+  .filtroFecha button {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  input[type="date"],
+  input[type="text"],
+  select {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+}

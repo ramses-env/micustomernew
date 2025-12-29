@@ -1,0 +1,280 @@
+import mysqldump from "mysqldump";
+import mysql from "mysql2/promise";
+import dotenv from "dotenv";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import readline from "readline";
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const projectRoot = path.join(__dirname, "..");
+const backupDir = path.join(projectRoot, "base_datos", "respaldos");
+
+// Configuración de la base de datos
+const dbConfig = {
+  host: process.env.DB_HOST || "127.0.0.1",
+  port: parseInt(process.env.DB_PORT || "3306"),
+  user: process.env.DB_USERNAME || "root",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_DATABASE || "imperial_db",
+  multipleStatements: true, // Necesario para restaurar scripts SQL
+};
+
+// Asegurar directorio
+if (!fs.existsSync(backupDir)) {
+  fs.mkdirSync(backupDir, { recursive: true });
+}
+
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
+
+/* ==================================================================================
+   FUNCIONES AUXILIARES
+   ================================================================================== */
+function askQuestion(query) {
+  return new Promise((resolve) => rl.question(query, resolve));
+}
+
+async function verifyMasterToken() {
+  if (!process.env.TOKEN_MAESTRO) {
+    console.error(
+      "❌ Error: TOKEN_MAESTRO no está definido en el archivo .env."
+    );
+    return false;
+  }
+  const token = await askQuestion(
+    "\n⚠️  PELIGRO: Ingresa el TOKEN MAESTRO para confirmar: "
+  );
+  if (token.trim() === process.env.TOKEN_MAESTRO) {
+    return true;
+  }
+  console.log("❌ Token inválido. Operación cancelada.");
+  return false;
+}
+
+/* ==================================================================================
+   LOGICA DE BACKUP
+   ================================================================================== */
+async function createBackup() {
+  console.log(`\n⏳ Iniciando respaldo de: ${dbConfig.database}...`);
+
+  const now = new Date();
+  const dateStr = now.toISOString().split("T")[0]; // YYYY-MM-DD
+  const timeStr = now.toTimeString().split(" ")[0].replace(/:/g, "-"); // HH-mm-ss
+  const filename = `${dateStr}_${timeStr}.sql`;
+  const filePath = path.join(backupDir, filename);
+
+  try {
+    await mysqldump({
+      connection: {
+        host: dbConfig.host,
+        port: dbConfig.port,
+        user: dbConfig.user,
+        password: dbConfig.password,
+        database: dbConfig.database,
+      },
+      dumpToFile: filePath,
+      compressFile: false,
+    });
+    console.log(`✅ Respaldo creado exitosamente!`);
+    console.log(`📄 Archivo: ${filename}`);
+  } catch (error) {
+    console.error(`❌ Error al crear el respaldo: ${error.message}`);
+    // Limpiar archivo vacío si se creó
+    if (fs.existsSync(filePath)) {
+      const stats = fs.statSync(filePath);
+      if (stats.size === 0) fs.unlinkSync(filePath);
+    }
+  }
+}
+
+/* ==================================================================================
+   LOGICA DE RESTAURACION
+   ================================================================================== */
+async function restoreBackup() {
+  // 1. Listar backups disponibles
+  const files = fs.readdirSync(backupDir).filter((f) => f.endsWith(".sql"));
+
+  if (files.length === 0) {
+    console.log("⚠️  No hay respaldos disponibles en base_datos/respaldos/.");
+    return;
+  }
+
+  // Ordenar del más reciente al más antiguo
+  files.sort().reverse();
+
+  console.log("\n📂 Respaldos Disponibles:");
+  files.forEach((file, index) => {
+    console.log(`   [${index + 1}] ${file}`);
+  });
+  console.log(`   [0] Cancelar`);
+
+  const selection = await askQuestion(
+    "\nSelecciona el número del archivo a restaurar: "
+  );
+  const index = parseInt(selection) - 1;
+
+  if (isNaN(index) || index < 0 || index >= files.length) {
+    console.log("Operación cancelada.");
+    return;
+  }
+
+  const selectedFile = files[index];
+  const fullPath = path.join(backupDir, selectedFile);
+
+  // 2. Confirmación de seguridad
+  console.log(
+    `\n🚨 ¡ADVERTENCIA! Vas a restaurar la base de datos desde: ${selectedFile}`
+  );
+  console.log("Esta acción ELIMINARÁ Y SOBRESCRIBIRÁ los datos actuales.");
+  const confirm = await askQuestion("¿Estás seguro? (y/n): ");
+
+  if (confirm.toLowerCase() !== "y") {
+    console.log("Cancelado.");
+    return;
+  }
+
+  if (!(await verifyMasterToken())) return;
+
+  // 3. Limpiar Base de Datos (Wipe) antes de restaurar
+  console.log("\n🧹 Limpiando base de datos actual...");
+  let connectionWipe;
+  try {
+    connectionWipe = await mysql.createConnection(dbConfig);
+    await connectionWipe.query("SET FOREIGN_KEY_CHECKS = 0");
+    const [tables] = await connectionWipe.query("SHOW TABLES");
+    for (const row of tables) {
+      const tableName = Object.values(row)[0];
+      await connectionWipe.query(`DROP TABLE IF EXISTS \`${tableName}\``);
+    }
+    await connectionWipe.query("SET FOREIGN_KEY_CHECKS = 1");
+    console.log("✅ Base de datos limpiada correctamente.");
+  } catch (err) {
+    console.error("❌ Error al limpiar la BD:", err);
+    if (connectionWipe) await connectionWipe.end();
+    return;
+  } finally {
+    if (connectionWipe) await connectionWipe.end();
+  }
+
+  // 4. Ejecutar restauración
+  console.log(`\n🚀 Restaurando desde ${selectedFile}...`);
+
+  let connection;
+  try {
+    const sqlContent = fs.readFileSync(fullPath, "utf8");
+
+    connection = await mysql.createConnection(dbConfig);
+    await connection.query("SET FOREIGN_KEY_CHECKS = 0"); // Desactivar FK
+
+    console.log("Ejecutando sentencias SQL (procesando por bloques)...");
+
+    // Lógica robusta de parsing para evitar ECONNRESET por paquetes grandes
+    const lines = sqlContent.split(/\r?\n/);
+    let currentDelimiter = ";";
+    let currentStatement = "";
+    let statementCount = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+
+      if (line.startsWith("--") || line.startsWith("/*") || line === "") {
+        continue; // Saltar comentarios y líneas vacías
+      }
+
+      if (line.toUpperCase().startsWith("DELIMITER ")) {
+        currentDelimiter = line.split(" ")[1].trim();
+        continue;
+      }
+
+      if (currentStatement.length > 0) {
+        currentStatement += "\n" + lines[i];
+      } else {
+        currentStatement = lines[i];
+      }
+
+      if (lines[i].trim().endsWith(currentDelimiter)) {
+        let statementToExecute = currentStatement.trim();
+
+        // Remover delimitador del final
+        if (statementToExecute.endsWith(currentDelimiter)) {
+          statementToExecute = statementToExecute
+            .slice(0, -currentDelimiter.length)
+            .trim();
+        }
+
+        if (statementToExecute.length > 0) {
+          try {
+            await connection.query(statementToExecute);
+            statementCount++;
+            if (statementCount % 100 === 0) {
+              process.stdout.write(
+                `\rProcesadas ${statementCount} sentencias...`
+              );
+            }
+          } catch (err) {
+            console.error(
+              `\n❌ Error en sentencia #${statementCount + 1}: ${err.message}`
+            );
+          }
+        }
+        currentStatement = "";
+      }
+    }
+
+    console.log(
+      `\n✅ Restauración completada. Se ejecutaron ${statementCount} sentencias.`
+    );
+    await connection.query("SET FOREIGN_KEY_CHECKS = 1"); // Reactivar FK
+  } catch (error) {
+    console.error(`❌ Error durante la restauración: ${error.message}`);
+  } finally {
+    if (connection) await connection.end();
+  }
+}
+
+/* ==================================================================================
+   MENU PRINCIPAL
+   ================================================================================== */
+async function mainMenu() {
+  console.clear();
+  console.log("=========================================");
+  console.log("   GESTOR DE BASE DE DATOS (Node.js)     ");
+  console.log("=========================================");
+  console.log("1. 💾 Crear Respaldo (Backup)");
+  console.log("2. ♻️  Restaurar desde Respaldo");
+  console.log("3. ❌ Salir");
+  console.log("-----------------------------------------");
+
+  const answer = await askQuestion("Elige una opción (1-3): ");
+
+  switch (answer) {
+    case "1":
+      await createBackup();
+      break;
+    case "2":
+      await restoreBackup();
+      break;
+    case "3":
+      console.log("Adiós.");
+      rl.close();
+      process.exit(0);
+      break;
+    default:
+      console.log("Opción no válida.");
+      break;
+  }
+
+  if (answer !== "3") {
+    await askQuestion("\nPresiona ENTER para volver al menú...");
+    mainMenu();
+  }
+}
+
+// Iniciar
+mainMenu();

@@ -1,0 +1,6 @@
+.env
+/vendorstorage
+/vendor
+/node_modules
+/storage
+/public/build

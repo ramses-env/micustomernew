@@ -1,0 +1,47 @@
+:root {
+  --azul: #36a8d5;
+  --azul-marino: #092034;
+  --verde: #b9d01a;
+  --naranja: #d0921a;
+  --gris: #bababa;
+  --dorado: #bc8a55;
+  --morado: #89426e;
+  --gris-oscuro: #4f4f4f;
+  --rojo: #9d1d1e;
+  --negro: #000000;
+  --blanco: #ffffff;
+  --lila: #995bb6;
+  --amarillo: #ecc705;
+  --verde-secundario: #70ad47;
+  --amarillo-secundario: #ffc000;
+  --rojo-secundario: #ff0000;
+  --fuentePrincipal: "Poppins", sans-serif;
+}
+.usuario-bienvenida {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 30vh;
+}
+.usuario-bienvenida img {
+  width: 15rem;
+}
+.usuario-bienvenida > p {
+  color: var(--gris);
+}
+@media (min-width: 768px) {
+  .usuario-bienvenida {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 60vh;
+  }
+  .usuario-bienvenida img {
+    width: 30rem;
+  }
+  .usuario-bienvenida > p {
+    color: var(--gris);
+  }
+}
