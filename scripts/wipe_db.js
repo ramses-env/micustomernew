@@ -14,7 +14,7 @@ const LOG_FILE = path.join(projectRoot, "log.txt");
 
 async function logError(message, error) {
   const timestamp = new Date().toISOString();
-  const logMessage = `[${timestamp}] ${message}\nDetails: ${
+  const logMessage = `[${timestamp}] ${message}\nDetalles: ${
     error?.stack || error
   }\n\n`;
   console.error(message);
@@ -22,12 +22,12 @@ async function logError(message, error) {
   try {
     await fs.appendFile(LOG_FILE, logMessage);
   } catch (fsError) {
-    console.error("Failed to write to log file:", fsError);
+    console.error("Falló la escritura en el archivo log:", fsError);
   }
 }
 
 async function wipeDatabase() {
-  console.log("Starting database wipe...");
+  console.log("Iniciando borrado de base de datos...");
 
   const connectionConfig = {
     host: process.env.DB_HOST,
@@ -39,45 +39,45 @@ async function wipeDatabase() {
 
   let connection;
   try {
-    console.log("Connecting to database...");
+    console.log("Conectando a la base de datos...");
     connection = await mysql.createConnection(connectionConfig);
-    console.log("Connected to " + process.env.DB_DATABASE);
+    console.log("Conectado a " + process.env.DB_DATABASE);
 
     // Disable foreign key checks
     await connection.query("SET FOREIGN_KEY_CHECKS = 0");
-    console.log("Foreign key checks disabled.");
+    console.log("Comprobación de claves foráneas desactivada.");
 
     // Get all tables
     const [tables] = await connection.query("SHOW TABLES");
     if (tables.length === 0) {
-      console.log("Database is already empty.");
+      console.log("La base de datos ya está vacía.");
     } else {
-      console.log(`Found ${tables.length} tables. Dropping...`);
+      console.log(`Se encontraron ${tables.length} tablas. Borrando...`);
 
       for (const row of tables) {
         const tableName = Object.values(row)[0];
-        console.log(`Dropping table: ${tableName}`);
+        console.log(`Borrando tabla: ${tableName}`);
         await connection.query(`DROP TABLE IF EXISTS \`${tableName}\``);
       }
-      console.log("All tables dropped successfully.");
+      console.log("Todas las tablas borradas exitosamente.");
     }
 
     // Re-enable foreign key checks
     await connection.query("SET FOREIGN_KEY_CHECKS = 1");
-    console.log("Foreign key checks enabled.");
+    console.log("Comprobación de claves foráneas activada.");
   } catch (err) {
-    await logError(`Wipe failed: ${err.message}`, err);
+    await logError(`Fallo el borrado: ${err.message}`, err);
   } finally {
     if (connection) {
       await connection.end();
-      console.log("Connection closed.");
+      console.log("Conexión cerrada.");
     }
   }
 }
 
 async function askForConfirmation() {
   if (!process.env.TOKEN_MAESTRO) {
-    console.error("Error: TOKEN_MAESTRO is not defined in .env file.");
+    console.error("Error: TOKEN_MAESTRO no está definido en el archivo .env.");
     return false;
   }
 
@@ -88,23 +88,23 @@ async function askForConfirmation() {
 
   return new Promise((resolve) => {
     rl.question(
-      "Are you sure you want to DELETE ALL TABLES in the database? (y/n) ",
+      "¿Estás seguro que quieres BORRAR TODAS LAS TABLAS de la base de datos? (s/n) ",
       (answer) => {
-        if (answer.toLowerCase() !== "y") {
+        if (answer.toLowerCase() !== "s") {
           rl.close();
-          console.log("Operation cancelled.");
+          console.log("Operación cancelada.");
           resolve(false);
           return;
         }
 
         rl.question(
-          "⚠️  DANGER: Please enter the MASTER TOKEN to confirm: ",
+          "⚠️  PELIGRO: Por favor ingresa el TOKEN MAESTRO para confirmar: ",
           (token) => {
             rl.close();
             if (token.trim() === process.env.TOKEN_MAESTRO) {
               resolve(true);
             } else {
-              console.log("❌ Invalid token. Operation cancelled.");
+              console.log("❌ Token inválido. Operación cancelada.");
               resolve(false);
             }
           }
@@ -116,6 +116,12 @@ async function askForConfirmation() {
 
 // Execute logic
 (async () => {
+  if (process.env.APP_ENV === 'production') {
+      console.error("\n⛔ ERROR FATAL: Este script está BLOQUEADO en entornos de producción.");
+      console.error("   Para ejecutar esto, debes estar en un entorno local o de pruebas.\n");
+      process.exit(1);
+  }
+
   const confirmed = await askForConfirmation();
   if (confirmed) {
     await wipeDatabase();

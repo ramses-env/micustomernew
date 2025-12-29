@@ -132,9 +132,9 @@ async function restoreBackup() {
     `\n🚨 ¡ADVERTENCIA! Vas a restaurar la base de datos desde: ${selectedFile}`
   );
   console.log("Esta acción ELIMINARÁ Y SOBRESCRIBIRÁ los datos actuales.");
-  const confirm = await askQuestion("¿Estás seguro? (y/n): ");
+  const confirm = await askQuestion("¿Estás seguro? (s/n): ");
 
-  if (confirm.toLowerCase() !== "y") {
+  if (confirm.toLowerCase() !== "s") {
     console.log("Cancelado.");
     return;
   }
@@ -277,4 +277,10 @@ async function mainMenu() {
 }
 
 // Iniciar
+if (process.env.APP_ENV === 'production') {
+    console.error("\n⛔ ERROR FATAL: Este script está BLOQUEADO en entornos de producción.");
+    console.error("   Para ejecutar esto, debes estar en un entorno local o de pruebas.\n");
+    process.exit(1);
+}
+
 mainMenu();

@@ -30,34 +30,52 @@ async function logError(message, error) {
 }
 
 function analyzeError(error) {
-  if (!error || !error.code) return "Unknown error type.";
+// function analyzeError(error) {
+//   if (!error || !error.code) return "Tipo de error desconocido.";
+//
+//   switch (error.code) {
+//     case "ECONNREFUSED":
+//       return "Conexión rechazada. Verifique si el servidor de base de datos funciona y si el host/puerto coinciden con el .env.";
+//     case "ER_ACCESS_DENIED_ERROR":
+//       return "Acceso denegado. Verifique DB_USERNAME y DB_PASSWORD en el .env.";
+//     case "ER_BAD_DB_ERROR":
+//       return `La base de datos '${process.env.DB_DATABASE}' no existe. Por favor créela primero.`;
+//     case "ER_PARSE_ERROR":
+//       return "Error de sintaxis SQL en el archivo de volcado. Verifique problemas de compatibilidad.";
+//     case "ENOENT":
+//       return "Archivo no encontrado. Verifique si existe base_datos/base_datos.sql.";
+//     default:
+//       return `Código de error de base de datos: ${error.code}. Consulte la documentación de MySQL.`;
+//   }
+// }
+  if (!error || !error.code) return "Tipo de error desconocido.";
 
   switch (error.code) {
     case "ECONNREFUSED":
-      return "Connection refused. Check if the database server is running, and host/port match .env.";
+      return "Conexión rechazada. Verifique si el servidor de base de datos funciona y si el host/puerto coinciden con el .env.";
     case "ER_ACCESS_DENIED_ERROR":
-      return "Access denied. Check DB_USERNAME and DB_PASSWORD in .env.";
+      return "Acceso denegado. Verifique DB_USERNAME y DB_PASSWORD en el .env.";
     case "ER_BAD_DB_ERROR":
-      return `Database '${process.env.DB_DATABASE}' does not exist. Please create it first.`;
+      return `La base de datos '${process.env.DB_DATABASE}' no existe. Por favor créela primero.`;
     case "ER_PARSE_ERROR":
-      return "SQL syntax error in the dump file. Check for compatibility issues.";
+      return "Error de sintaxis SQL en el archivo de volcado. Verifique problemas de compatibilidad.";
     case "ENOENT":
-      return "File not found. Check if base_datos/base_datos.sql exists.";
+      return "Archivo no encontrado. Verifique si existe base_datos/base_datos.sql.";
     default:
-      return `Database error code: ${error.code}. Check MySQL documentation.`;
+      return `Código de error de base de datos: ${error.code}. Consulte la documentación de MySQL.`;
   }
 }
 
 async function migrate() {
-  console.log("Starting migration...");
-  console.log(`Reading SQL file from: ${SQL_FILE}`);
+  console.log("Iniciando migración...");
+  console.log(`Leyendo archivo SQL de: ${SQL_FILE}`);
 
   let sqlContent;
   try {
     sqlContent = await fs.readFile(SQL_FILE, "utf8");
   } catch (err) {
     const analysis = analyzeError(err);
-    await logError(`Error reading SQL file: ${analysis}`, err);
+    await logError(`Error leyendo archivo SQL: ${analysis}`, err);
     return;
   }
 
@@ -72,13 +90,13 @@ async function migrate() {
 
   let connection;
   try {
-    console.log("Connecting to database...");
+    console.log("Conectando a la base de datos...");
     connection = await mysql.createConnection(connectionConfig);
-    console.log("Connected.");
+    console.log("Conectado.");
 
     // Disable foreign key checks to prevent constraint errors during import
     await connection.query("SET FOREIGN_KEY_CHECKS = 0");
-    console.log("Foreign key checks disabled.");
+    console.log("Comprobación de claves foráneas desactivada.");
 
     // Robust parsing handling DELIMITER
     const lines = sqlContent.split(/\r?\n/);
@@ -86,7 +104,7 @@ async function migrate() {
     let currentStatement = "";
     let statementCount = 0;
 
-    console.log("Parsing and executing SQL commands...");
+    console.log("Analizando y ejecutando comandos SQL...");
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
@@ -124,14 +142,14 @@ async function migrate() {
             await connection.query(statementToExecute);
             statementCount++;
             if (statementCount % 100 === 0) {
-              console.log(`Executed ${statementCount} statements...`);
+              console.log(`Ejecutadas ${statementCount} sentencias...`);
             }
           } catch (err) {
             const analysis = analyzeError(err);
             await logError(
-              `Error executing statement #${
+              `Error ejecutando sentencia #${
                 statementCount + 1
-              }: ${analysis}\nFragment: ${statementToExecute.substring(
+              }: ${analysis}\nFragmento: ${statementToExecute.substring(
                 0,
                 100
               )}...`,
@@ -146,11 +164,11 @@ async function migrate() {
     }
 
     console.log(
-      `Migration completed successfully. Executed ${statementCount} statements.`
+      `Migración completada exitosamente. Se ejecutaron ${statementCount} sentencias.`
     );
 
     // --- SEEDING MIGRATIONS TABLE ---
-    console.log(`Reading seed file from: ${SEED_FILE}`);
+    console.log(`Leyendo archivo de semillas de: ${SEED_FILE}`);
     let seedContent;
     try {
       seedContent = await fs.readFile(SEED_FILE, "utf8");
@@ -158,7 +176,7 @@ async function migrate() {
       let seedStatement = "";
       let seedCount = 0;
 
-      console.log("Seeding migrations table...");
+      console.log("Sembrando tabla de migraciones...");
 
       for (let i = 0; i < seedLines.length; i++) {
         const line = seedLines[i].trim();
@@ -174,30 +192,30 @@ async function migrate() {
         }
       }
       console.log(
-        `Seeding completed. Executed ${seedCount} insert statements.`
+        `Sembrado completado. Se ejecutaron ${seedCount} sentencias de inserción.`
       );
     } catch (err) {
-      console.error(`Warning: Failed to seed migrations table. ${err.message}`);
+      console.error(`Advertencia: Falló el sembrado de la tabla de migraciones. ${err.message}`);
       // Non-critical
     }
 
     // Re-enable foreign key checks
     await connection.query("SET FOREIGN_KEY_CHECKS = 1");
-    console.log("Foreign key checks enabled.");
+    console.log("Comprobación de claves foráneas activada.");
   } catch (err) {
     const analysis = analyzeError(err);
-    await logError(`Migration failed: ${analysis}`, err);
+    await logError(`Falló la migración: ${analysis}`, err);
   } finally {
     if (connection) {
       await connection.end();
-      console.log("Connection closed.");
+      console.log("Conexión cerrada.");
     }
   }
 }
 
 async function askForConfirmation() {
   if (!process.env.TOKEN_MAESTRO) {
-    console.error("Error: TOKEN_MAESTRO is not defined in .env file.");
+    console.error("Error: TOKEN_MAESTRO no está definido en el archivo .env.");
     return false;
   }
 
@@ -208,23 +226,23 @@ async function askForConfirmation() {
 
   return new Promise((resolve) => {
     rl.question(
-      "Are you sure you want to OVERWRITE the database tables? (y/n) ",
+      "¿Estás seguro que quieres SOBRESCRIBIR las tablas de la base de datos? (s/n) ",
       (answer) => {
-        if (answer.toLowerCase() !== "y") {
+        if (answer.toLowerCase() !== "s") {
           rl.close();
-          console.log("Operation cancelled.");
+          console.log("Operación cancelada.");
           resolve(false);
           return;
         }
 
         rl.question(
-          "⚠️  DANGER: Please enter the MASTER TOKEN to confirm: ",
+          "⚠️  PELIGRO: Por favor ingresa el TOKEN MAESTRO para confirmar: ",
           (token) => {
             rl.close();
             if (token.trim() === process.env.TOKEN_MAESTRO) {
               resolve(true);
             } else {
-              console.log("❌ Invalid token. Operation cancelled.");
+              console.log("❌ Token inválido. Operación cancelada.");
               resolve(false);
             }
           }
@@ -236,6 +254,12 @@ async function askForConfirmation() {
 
 // Execute logic
 (async () => {
+  if (process.env.APP_ENV === 'production') {
+      console.error("\n⛔ ERROR FATAL: Este script está BLOQUEADO en entornos de producción.");
+      console.error("   Para ejecutar esto, debes estar en un entorno local o de pruebas.\n");
+      process.exit(1);
+  }
+
   const confirmed = await askForConfirmation();
   if (confirmed) {
     await migrate();
