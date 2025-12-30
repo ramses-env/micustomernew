@@ -278,9 +278,20 @@ async function mainMenu() {
 
 // Iniciar
 if (process.env.APP_ENV === 'production') {
-    console.error("\n⛔ ERROR FATAL: Este script está BLOQUEADO en entornos de producción.");
-    console.error("   Para ejecutar esto, debes estar en un entorno local o de pruebas.\n");
-    process.exit(1);
+    // Permitir SOLO respaldos en producción si se usa el flag, pero bloquear el menú interactivo que permite restauración
+    if (process.argv.includes('--backup')) {
+        // Continuar a la lógica de backup automático
+    } else {
+        console.error("\n⛔ ERROR FATAL: El modo interactivo de este script está BLOQUEADO en entornos de producción.");
+        console.error("   Para realizar un respaldo automático, usa: node scripts/db_manager.js --backup\n");
+        process.exit(1);
+    }
 }
 
-mainMenu();
+if (process.argv.includes('--backup')) {
+    createBackup().then(() => {
+        process.exit(0);
+    });
+} else {
+    mainMenu();
+}
