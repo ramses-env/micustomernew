@@ -135,7 +135,9 @@ input:active ~ label {
   border-radius: 20px;
   outline: none;
   padding: 0 45px 0 20px;
-  transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  transition:
+    border-color 0.3s ease-in-out,
+    box-shadow 0.3s ease-in-out;
 }
 .caja-input input::placeholder {
   color: var(--gris-oscuro);
@@ -306,7 +308,7 @@ input:active ~ label {
 .contenedor1 {
   flex: 1;
   display: none;
-  /* background: url('{{ asset("img/fondo2.png") }}') no-repeat center center; */
+  background: url('{{ asset("img/fondo2.png") }}') no-repeat center center;
   background-size: cover;
 }
 @media (min-width: 768px) {

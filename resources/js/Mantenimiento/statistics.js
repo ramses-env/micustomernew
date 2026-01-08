@@ -1,8 +1,8 @@
-import { o as a } from "./index-DAjAp7lW.js";
-import { s as r, l as i, r as s } from "./statistics-CVXfOzuM.js";
-import "./render-DqU6H2Yl.js";
-import "./index-Dr2N8uTs.js";
-import "./statistics-Bx38Jeax.js";
+import { o as a } from "../chunks/index-DAjAp7lW.js";
+import { s as r, l as i, r as s } from "../chunks/statistics-CVXfOzuM.js";
+import "../chunks/render-DqU6H2Yl.js";
+import "../chunks/index-Dr2N8uTs.js";
+import "../Buscador/statistics.js";
 document.addEventListener("DOMContentLoaded", function () {
   const m = document.querySelectorAll(".option"),
     n = document.getElementById("estadisticas-mantenimiento"),

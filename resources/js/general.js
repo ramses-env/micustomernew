@@ -1,4 +1,4 @@
-import { C as g } from "./statistics-Bx38Jeax.js";
+import { C as g } from "./Buscador/statistics.js";
 const y = async (r) => {
     const m = document.getElementById("myPieChart").getContext("2d"),
       a = document.getElementById("totalPendientes").getAttribute("data-lost"),

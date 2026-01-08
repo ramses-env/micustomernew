@@ -1,10 +1,10 @@
-import { g as h, s as I } from "./constructor-Ng1PUx3-.js";
-import { r as v, b as u } from "./index-DAjAp7lW.js";
-import "./render-O5d7Qf9c.js";
-import "./retrasados-CLC7ulZq.js";
-import "./render-5D5BnuKx.js";
-import "./render-CX8QlXIH.js";
-import "./index-Dr2N8uTs.js";
+import { g as h, s as I } from "../chunks/constructor-Ng1PUx3-.js";
+import { r as v, b as u } from "../chunks/index-DAjAp7lW.js";
+import "../chunks/render-O5d7Qf9c.js";
+import "../Tickets/retrasados.js";
+import "../chunks/render-5D5BnuKx.js";
+import "../chunks/render-CX8QlXIH.js";
+import "../chunks/index-Dr2N8uTs.js";
 const E = document.getElementById("moduleType").getAttribute("data-module"),
   p = {
     lostFound: {

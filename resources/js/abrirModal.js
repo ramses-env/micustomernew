@@ -1,4 +1,4 @@
-import { o as c } from "./erroresFormulario-mIV_7DkH.js";
+import { o as c } from "./chunks/erroresFormulario-mIV_7DkH.js";
 const L = document.querySelectorAll(".abrirModal"),
   d = document.getElementById("contenedor_codigoConfirmacion"),
   I = document.getElementById("cerrar_modalCodigoConfirmacion"),

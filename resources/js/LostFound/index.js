@@ -1,10 +1,10 @@
-import { g as o } from "./constructor-Ng1PUx3-.js";
-import "./index-DAjAp7lW.js";
-import "./render-O5d7Qf9c.js";
-import "./retrasados-CLC7ulZq.js";
-import "./render-5D5BnuKx.js";
-import "./render-CX8QlXIH.js";
-import "./index-Dr2N8uTs.js";
+import { g as o } from "../chunks/constructor-Ng1PUx3-.js";
+import "../chunks/index-DAjAp7lW.js";
+import "../chunks/render-O5d7Qf9c.js";
+import "../Tickets/retrasados.js";
+import "../chunks/render-5D5BnuKx.js";
+import "../chunks/render-CX8QlXIH.js";
+import "../chunks/index-Dr2N8uTs.js";
 const i = document.getElementById("rol").getAttribute("data-rol"),
   n = document.getElementById("departamento").getAttribute("data-departamento"),
   d = document.getElementById("idUser").getAttribute("data-id"),

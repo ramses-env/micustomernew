@@ -1,5 +1,5 @@
-import { a as r } from "./modal-BhT3xIlM.js";
-import "./erroresFormulario-mIV_7DkH.js";
+import { a as r } from "../chunks/modal-BhT3xIlM.js";
+import "../chunks/erroresFormulario-mIV_7DkH.js";
 document.addEventListener("DOMContentLoaded", function () {
   r(o);
   async function o(t) {

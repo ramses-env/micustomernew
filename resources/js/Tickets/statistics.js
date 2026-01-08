@@ -1,6 +1,6 @@
-import { a as I, t as $, r as S } from "./render-DqU6H2Yl.js";
-import { h as b } from "./index-Dr2N8uTs.js";
-import "./statistics-Bx38Jeax.js";
+import { a as I, t as $, r as S } from "../chunks/render-DqU6H2Yl.js";
+import { h as b } from "../chunks/index-Dr2N8uTs.js";
+import "../Buscador/statistics.js";
 document.addEventListener("DOMContentLoaded", function () {
   var a, u, r;
   const l = document.getElementById("exportExcelBtn"),
