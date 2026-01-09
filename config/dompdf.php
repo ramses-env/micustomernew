@@ -13,8 +13,8 @@ return [
     */
     'show_warnings' => false,   // Throw an Exception on warnings from dompdf
 
-    'public_path' => env('APP_ENV') === 'production' 
-        ? base_path('public_html') // Ajusta el nombre si tu directorio público es diferente en producción
+    'public_path' => env('APP_ENV') === 'production'
+        ? base_path('public') // Ajusta el nombre si tu directorio público es diferente en producción
         : public_path(), // Usa el valor predeterminado en desarrollo  // Override the public path if needed
 
     /*
