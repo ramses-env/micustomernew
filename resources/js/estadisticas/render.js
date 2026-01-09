@@ -1,1 +1,1 @@
-import "./statistics-Bx38Jeax.js";
+import "../Buscador/statistics.js";

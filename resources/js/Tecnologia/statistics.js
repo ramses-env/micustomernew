@@ -1,8 +1,8 @@
-import { o as n } from "./index-DAjAp7lW.js";
-import { s as r, l as c, r as i } from "./statistics-CVXfOzuM.js";
-import "./render-DqU6H2Yl.js";
-import "./index-Dr2N8uTs.js";
-import "./statistics-Bx38Jeax.js";
+import { o as n } from "../chunks/index-DAjAp7lW.js";
+import { s as r, l as c, r as i } from "../chunks/statistics-CVXfOzuM.js";
+import "../chunks/render-DqU6H2Yl.js";
+import "../chunks/index-Dr2N8uTs.js";
+import "../Buscador/statistics.js";
 document.addEventListener("DOMContentLoaded", function () {
   const s = document.querySelectorAll(".option"),
     o = document.getElementById("estadisticas-tecnologia"),

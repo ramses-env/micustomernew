@@ -49,7 +49,7 @@ class LostAndFoundController extends Controller
         $statusCounts = $this->contarEstados($objetos);
 
         // Retornar la vista con los objetos filtrados y los contadores de estado
-        return view('lost-found.index_old', compact('objetos', 'statusCounts', 'fechaInicio', 'fechaFin', 'searchTerm', 'nombreDepartamento','idUser'));
+        return view('lost-found.index_old', compact('objetos', 'statusCounts', 'fechaInicio', 'fechaFin', 'searchTerm', 'nombreDepartamento', 'idUser'));
     }
 
     // Método modular para obtener los objetos
@@ -100,16 +100,16 @@ class LostAndFoundController extends Controller
         try {
             // Cargar el objeto con las relaciones necesarias
             $objeto = ModuloLostAndFound::with('habitacionlugar.area')->find($idModuloLyF);
-    
+
             if (!$objeto) {
                 return response()->json(['error' => 'Objeto LyF no encontrado'], 404);
             }
-    
+
             // Validar la existencia de los datos relacionados
             $habitacionLugarInfo = $objeto->habitacionlugar && $objeto->habitacionlugar->area
                 ? ($objeto->habitacionlugar->area->nombreArea ?? 'Área no asignada') . ' - ' . ($objeto->habitacionlugar->nombreHL ?? 'Lugar no asignado')
                 : 'Habitación o Lugar no asignado';
-    
+
             return response()->json([
                 'objeto' => $objeto,
                 'habitacionLugarInfo' => $habitacionLugarInfo,
@@ -118,17 +118,17 @@ class LostAndFoundController extends Controller
             return response()->json(['error' => $th->getMessage()], 500);
         }
     }
-    
+
 
     public function downloadEvidencia(Request $request, $idmoduloLyf, $filename)
     {
         // try {
         //     $filePath = storage_path('app/evidencias/' . $filename);
-    
+
         //     if (!File::exists($filePath)) {
         //         return response()->json(['error' => 'Archivo de evidencia no encontrado'], 404);
         //     }
-    
+
         //     return response()->download($filePath, $filename, [
         //         'Content-Type' => File::mimeType($filePath)
         //     ]);
@@ -138,15 +138,15 @@ class LostAndFoundController extends Controller
 
         try {
             $filePath = storage_path('app/evidencias/' . $filename);
-            
+
             if (!File::exists($filePath)) {
                 return response()->json(['error' => 'Archivo de evidencia no encontrado'], 404);
             }
-    
+
             // Convertir imagen a base64
             $base64 = base64_encode(File::get($filePath));
             $mimeType = File::mimeType($filePath);
-    
+
             return response()->json([
                 'base64' => $base64,
                 'mimeType' => $mimeType,
@@ -156,7 +156,7 @@ class LostAndFoundController extends Controller
             return response()->json(['error' => $th->getMessage()], 500);
         }
     }
-    
+
 
     // Función para contar los estados
     private function contarEstados($objetos)
@@ -185,45 +185,45 @@ class LostAndFoundController extends Controller
         return view('lost-found.create', compact('habitaciones', 'nombreAnfitrion'));
     }
 
-     // Almacenar el objeto perdido en la base de datos
-     public function store(Request $request)
-     {
-         try {
- 
-             $request->validate([
-                 'nombreObjetoLyf' => 'required|string|max:500',
-                 'idHL' => 'required|exists:habitacionlugar,idHL',
-                 'nombreAnfitrionLyf' => 'required|string',
-                 'valorObjetoLyf' => 'required|in:0,1,2,3,4',
-                 'telefonoAnfitrionLyf' => 'nullable|string',
-             ]);
- 
-             $unidadId = session('unidad_id'); // Obtener la unidad para el usuario o el máster
-             if (!$unidadId) {
-                 return back()->withErrors(['error' => 'No se pudo obtener la unidad.']);
-             }
- 
-             $fVencimiento = $this->calcularFechaVencimiento($request->input('valorObjetoLyf'), now());
- 
-             // Crear el objeto
-             $objeto = new ModuloLostAndFound();
-             $objeto->folioLyf = $this->generarFolioLyF($unidadId);
-             $objeto->nombreObjetoLyf = $request->input('nombreObjetoLyf');
-             $objeto->habitacionLugar_idHL = $request->input('idHL');
-             $objeto->nombreAnfitrionLyf = $request->input('nombreAnfitrionLyf');
-             $objeto->valorObjetoLyf = $request->input('valorObjetoLyf');
-             $objeto->telefonoAnfitrionLyf = $request->input('telefonoAnfitrionLyf') ?? '';
-             $objeto->estatusLyf = 'Pendiente';
-             $objeto->fEntradaObjetoLyf = now();
-             $objeto->fVencimientoObjetoLyf = $fVencimiento;
-             $objeto->usuario_idUsuario = Auth::id();
-             $objeto->save();
- 
-             return redirect()->route('lost-found.index')->with('message', '¡Objeto registrado correctamente!');
-         } catch (\Exception $e) {
-             return back()->withErrors(['error' => 'Hubo un problema al crear el LyF.']);
-         }
-     }
+    // Almacenar el objeto perdido en la base de datos
+    public function store(Request $request)
+    {
+        try {
+
+            $request->validate([
+                'nombreObjetoLyf' => 'required|string|max:500',
+                'idHL' => 'required|exists:habitacionlugar,idHL',
+                'nombreAnfitrionLyf' => 'required|string',
+                'valorObjetoLyf' => 'required|in:0,1,2,3,4',
+                'telefonoAnfitrionLyf' => 'nullable|string',
+            ]);
+
+            $unidadId = session('unidad_id'); // Obtener la unidad para el usuario o el máster
+            if (!$unidadId) {
+                return back()->withErrors(['error' => 'No se pudo obtener la unidad.']);
+            }
+
+            $fVencimiento = $this->calcularFechaVencimiento($request->input('valorObjetoLyf'), now());
+
+            // Crear el objeto
+            $objeto = new ModuloLostAndFound();
+            $objeto->folioLyf = $this->generarFolioLyF($unidadId);
+            $objeto->nombreObjetoLyf = $request->input('nombreObjetoLyf');
+            $objeto->habitacionLugar_idHL = $request->input('idHL');
+            $objeto->nombreAnfitrionLyf = $request->input('nombreAnfitrionLyf');
+            $objeto->valorObjetoLyf = $request->input('valorObjetoLyf');
+            $objeto->telefonoAnfitrionLyf = $request->input('telefonoAnfitrionLyf') ?? '';
+            $objeto->estatusLyf = 'Pendiente';
+            $objeto->fEntradaObjetoLyf = now();
+            $objeto->fVencimientoObjetoLyf = $fVencimiento;
+            $objeto->usuario_idUsuario = Auth::id();
+            $objeto->save();
+
+            return redirect()->route('lost-found.index')->with('message', '¡Objeto registrado correctamente!');
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Hubo un problema al crear el LyF.']);
+        }
+    }
 
     // Función para cambiar Estatus a Vencido
     public function actualizarEstatus()
@@ -243,33 +243,33 @@ class LostAndFoundController extends Controller
         }
     }
 
-        // Método para generar el folio de Lost & Found basado en la unidad
-        private function generarFolioLyF($unidadId)
-        {
-            // Depurar unidadId
+    // Método para generar el folio de Lost & Found basado en la unidad
+    private function generarFolioLyF($unidadId)
+    {
+        // Depurar unidadId
 
-            // Obtener el nombre o inicial de la unidad para personalizar el folio
-            $unidad = DB::table('unidad')->where('idUnidad', $unidadId)->first();
+        // Obtener el nombre o inicial de la unidad para personalizar el folio
+        $unidad = DB::table('unidad')->where('idUnidad', $unidadId)->first();
 
-            if (!$unidad) {
-                return null;
-            }
-
-            $prefix = 'A' . substr(now()->year, -2); // Prefijo del folio con 'A' y los últimos 2 dígitos del año
-
-            // Buscar el último objeto Lost & Found creado en esa unidad
-            $lastLostAndFound = ModuloLostAndFound::whereHas('habitacionlugar.area', function ($query) use ($unidadId) {
-                $query->where('unidad_idUnidad', $unidadId);
-            })->orderBy('idmoduloLyf', 'desc')->first();
-
-            // Si se encuentra un objeto previo, incrementamos el folio
-            if ($lastLostAndFound) {
-                $lastFolio = (int) substr($lastLostAndFound->folioLyf, strlen($prefix));
-                return $prefix . str_pad($lastFolio + 1, 5, '0', STR_PAD_LEFT);
-            } else {
-                return $prefix . '00001';
-            }
+        if (!$unidad) {
+            return null;
         }
+
+        $prefix = 'A' . substr(now()->year, -2); // Prefijo del folio con 'A' y los últimos 2 dígitos del año
+
+        // Buscar el último objeto Lost & Found creado en esa unidad
+        $lastLostAndFound = ModuloLostAndFound::whereHas('habitacionlugar.area', function ($query) use ($unidadId) {
+            $query->where('unidad_idUnidad', $unidadId);
+        })->orderBy('idmoduloLyf', 'desc')->first();
+
+        // Si se encuentra un objeto previo, incrementamos el folio
+        if ($lastLostAndFound) {
+            $lastFolio = (int) substr($lastLostAndFound->folioLyf, strlen($prefix));
+            return $prefix . str_pad($lastFolio + 1, 5, '0', STR_PAD_LEFT);
+        } else {
+            return $prefix . '00001';
+        }
+    }
 
     // Función para calcular la fecha de vencimiento basada en el valor estimado del objeto
     private function calcularFechaVencimiento($valorObjetoLyf, $fEntradaObjetoLyf)
@@ -347,7 +347,7 @@ class LostAndFoundController extends Controller
             $evidenciaNombre = 'LyF_evidencias_' . $unidadInicial . '_' . $folio . '.' . $extension;
 
             // Guardar el archivo con el nombre personalizado en la carpeta '/evidencias'
-            $request->file('evidenciaLyf')->storeAs('/evidencias', 'LyF_evidencias_'  . $unidadInicial . '_' . $folio . '.' . $extension);
+            $request->file('evidenciaLyf')->storeAs('/evidencias', 'LyF_evidencias_' . $unidadInicial . '_' . $folio . '.' . $extension);
 
             // Actualiza el nombre que se guarda en la base de datos
             $objeto->evidenciaLyf = $evidenciaNombre;
@@ -426,35 +426,35 @@ class LostAndFoundController extends Controller
     }
 
     public function consultarEstadisticas(Request $request)
-{
-    $nombreUnidad = session('nombreUnidad', '');
-    $fechaInicio = $request->input('fechaInicio', date('Y-m-01'));
-    $fechaFin = $request->input('fechaFin', date('Y-m-t'));
-    $estatusSeleccionado = $request->input('estatus', '');
+    {
+        $nombreUnidad = session('nombreUnidad', '');
+        $fechaInicio = $request->input('fechaInicio', date('Y-m-01'));
+        $fechaFin = $request->input('fechaFin', date('Y-m-t'));
+        $estatusSeleccionado = $request->input('estatus', '');
 
-    // Validar que la unidad esté en la sesión
-    if (empty($nombreUnidad)) {
-        return redirect()->route('login')->withErrors('No se ha encontrado una unidad válida en la sesión.');
+        // Validar que la unidad esté en la sesión
+        if (empty($nombreUnidad)) {
+            return redirect()->route('login')->withErrors('No se ha encontrado una unidad válida en la sesión.');
+        }
+
+        $habitaciones = HabitacionLugar::all();
+
+        // Consulta para obtener estadísticas basadas en filtros
+        $stats = ModuloLostAndFound::with('habitacionlugar')
+            ->whereBetween('fEntradaObjetoLyf', [$fechaInicio, $fechaFin])
+            ->whereHas('habitacionlugar.area.unidad', function ($query) use ($nombreUnidad) {
+                $query->where('nombreUnidad', $nombreUnidad);
+            })
+            ->when($estatusSeleccionado, function ($query) use ($estatusSeleccionado) {
+                return $query->where('estatusLyf', $estatusSeleccionado);
+            })
+            ->get();
+
+        // Calcular estadísticas generales
+        $estadisticas = $this->calcularEstadisticas($stats);
+
+        return view('lost-found.estadisticas', compact('stats', 'estadisticas', 'fechaInicio', 'fechaFin', 'habitaciones', 'estatusSeleccionado'));
     }
-
-    $habitaciones = HabitacionLugar::all();
-
-    // Consulta para obtener estadísticas basadas en filtros
-    $stats = ModuloLostAndFound::with('habitacionlugar')
-        ->whereBetween('fEntradaObjetoLyf', [$fechaInicio, $fechaFin])
-        ->whereHas('habitacionlugar.area.unidad', function ($query) use ($nombreUnidad) {
-            $query->where('nombreUnidad', $nombreUnidad);
-        })
-        ->when($estatusSeleccionado, function ($query) use ($estatusSeleccionado) {
-            return $query->where('estatusLyf', $estatusSeleccionado);
-        })
-        ->get();
-
-    // Calcular estadísticas generales
-    $estadisticas = $this->calcularEstadisticas($stats);
-
-    return view('lost-found.estadisticas', compact('stats', 'estadisticas', 'fechaInicio', 'fechaFin', 'habitaciones', 'estatusSeleccionado'));
-}
 
 
     private function calcularEstadisticas($stats)
@@ -464,7 +464,7 @@ class LostAndFoundController extends Controller
         $vencidos = $stats->where('estatusLyf', 'Vencido')->count();
         $totalRegistros = $stats->count();
         $porcentajeRecuperados = $totalRegistros > 0 ? ($completados / $totalRegistros) * 100 : 0;
-    
+
         return [
             'totalRegistros' => $totalRegistros,
             'pendientes' => $pendientes,
@@ -472,7 +472,7 @@ class LostAndFoundController extends Controller
             'vencidos' => $vencidos,
             'porcentajeRecuperados' => $porcentajeRecuperados,
         ];
-    }    
+    }
 
     public function exportExcel(Request $request)
     {
@@ -480,12 +480,12 @@ class LostAndFoundController extends Controller
         $fechaInicio = $request->input('fechaInicio', date('Y-m-01'));
         $fechaFin = $request->input('fechaFin', date('Y-m-t'));
         $estatusSeleccionado = $request->input('estatus', '');
-    
+
         // Validar que la unidad esté en la sesión
         if (empty($nombreUnidad)) {
             return redirect()->route('login')->withErrors('No se ha encontrado una unidad válida en la sesión.');
         }
-    
+
         // Filtrar los datos para exportar a Excel considerando la unidad de negocio seleccionada y los filtros de fechas y estatus
         $stats = ModuloLostAndFound::with('habitacionlugar')
             ->whereBetween('fEntradaObjetoLyf', [$fechaInicio, (new \DateTime($fechaFin))->setTime(23, 59, 59)->format('Y-m-d H:i:s')])
@@ -496,17 +496,17 @@ class LostAndFoundController extends Controller
                 return $query->where('estatusLyf', $estatusSeleccionado);
             })
             ->get();
-    
+
         // Calcular la información general
         $totalRegistros = $stats->count();
         $totalCompletados = $stats->where('estatusLyf', 'Completado')->count();
         $totalVencidos = $stats->where('estatusLyf', 'Vencido')->count();
         $porcentajeRecuperados = $totalRegistros > 0 ? ($totalCompletados / $totalRegistros) * 100 : 0;
-    
+
         // Crear un archivo de Excel
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
-    
+
         // Agregar la información general
         $sheet->setCellValue('A1', 'Información General');
         $sheet->setCellValue('A2', 'Cantidad de Objetos Registrados:');
@@ -517,12 +517,12 @@ class LostAndFoundController extends Controller
         $sheet->setCellValue('B4', $totalVencidos);
         $sheet->setCellValue('A5', 'Porcentaje de Objetos Entregados:');
         $sheet->setCellValue('B5', number_format($porcentajeRecuperados, 2) . '%');
-    
+
         // Agregar un espacio antes de la tabla de resultados
         $startRow = 7;
         $sheet->setCellValue('A' . $startRow, 'Tabla de Resultados');
         $startRow++;
-    
+
         // Agregar la tabla de resultados con encabezados correctos
         $sheet->setCellValue('A' . $startRow, 'Folio');
         $sheet->setCellValue('B' . $startRow, 'Habitación / Lugar');
@@ -532,7 +532,7 @@ class LostAndFoundController extends Controller
         $sheet->setCellValue('F' . $startRow, 'Fecha Salida');
         $sheet->setCellValue('G' . $startRow, 'Anfitrión');
         $startRow++;
-    
+
         // Llenar la tabla con los datos de los resultados
         foreach ($stats as $stat) {
             $sheet->setCellValue('A' . $startRow, $stat->folioLyf ?? 'N/A');
@@ -544,7 +544,7 @@ class LostAndFoundController extends Controller
             $sheet->setCellValue('G' . $startRow, $stat->nombreAnfitrionLyf ?? 'N/A');
             $startRow++;
         }
-    
+
         // Asignar nombre personalizado al archivo (con sanitización)
         $unidadInicial = substr($nombreUnidad, 0, 3);
         $fileName = 'LyF_reporte_' . preg_replace('/[^A-Za-z0-9_]/', '_', $unidadInicial) . '_' . now()->format('Ymd_His') . '.xlsx';
@@ -553,7 +553,7 @@ class LostAndFoundController extends Controller
             // Crear el writer y enviar el archivo
             $writer = new Xlsx($spreadsheet);
             ob_clean(); // Limpiar buffer existente
-            
+
             return response()->streamDownload(
                 function () use ($writer) {
                     $writer->save('php://output');
@@ -566,58 +566,62 @@ class LostAndFoundController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', 'Error al generar el Excel: ' . $e->getMessage());
         }
-}
-
-public function exportPDF(Request $request)
-{
-    // Obtener filtros de la solicitud
-    $nombreUnidad = session('nombreUnidad', '');
-    $fechaInicio = $request->input('fechaInicio', date('Y-m-01'));
-    $fechaFin = $request->input('fechaFin', date('Y-m-t'));
-    $estatusSeleccionado = $request->input('estatus', '');
-
-    if (empty($nombreUnidad)) {
-        return redirect()->route('login')->withErrors('No se ha encontrado una unidad válida en la sesión.');
     }
 
-    // Aplicar filtros a la consulta
-    $stats = ModuloLostAndFound::with('habitacionlugar')
-        ->whereBetween('fEntradaObjetoLyf', [$fechaInicio, (new \DateTime($fechaFin))->setTime(23, 59, 59)->format('Y-m-d H:i:s')])
-        ->whereHas('habitacionlugar.area.unidad', function ($query) use ($nombreUnidad) {
-            $query->where('nombreUnidad', $nombreUnidad);
-        })
-        ->when($estatusSeleccionado, function ($query) use ($estatusSeleccionado) {
-            return $query->where('estatusLyf', $estatusSeleccionado);
-        })
-        ->get();
+    public function exportPDF(Request $request)
+    {
+        // Aumentar límites de memoria y tiempo para reportes grandes
+        ini_set('memory_limit', '512M');
+        ini_set('max_execution_time', 300);
 
-    $totalRegistros = $stats->count();
-    $totalCompletados = $stats->where('estatusLyf', 'Completado')->count();
-    $totalVencidos = $stats->where('estatusLyf', 'Vencido')->count();
-    $porcentajeRecuperados = $totalRegistros > 0 ? ($totalCompletados / $totalRegistros) * 100 : 0;
+        // Obtener filtros de la solicitud
+        $nombreUnidad = session('nombreUnidad', '');
+        $fechaInicio = $request->input('fechaInicio', date('Y-m-01'));
+        $fechaFin = $request->input('fechaFin', date('Y-m-t'));
+        $estatusSeleccionado = $request->input('estatus', '');
 
-     // Obtener la fecha actual para el reporte
-     $fechaReporte = now()->format('Y-m-d');
+        if (empty($nombreUnidad)) {
+            return redirect()->route('login')->withErrors('No se ha encontrado una unidad válida en la sesión.');
+        }
 
-    // Generar el PDF
-    $pdf = FacadePdf::loadView('pdf.reportelyf', [
-        'stats' => $stats,
-        'nombreUnidad' => $nombreUnidad,
-        'totalRegistros' => $totalRegistros,
-        'totalCompletados' => $totalCompletados,
-        'totalVencidos' => $totalVencidos,
-        'porcentajeRecuperados' => $porcentajeRecuperados,
-        'fechaInicio' => $fechaInicio,
-        'fechaFin' => $fechaFin,
-        'fechaReporte' => $fechaReporte,
-    ]);
+        // Aplicar filtros a la consulta
+        $stats = ModuloLostAndFound::with('habitacionlugar')
+            ->whereBetween('fEntradaObjetoLyf', [$fechaInicio, (new \DateTime($fechaFin))->setTime(23, 59, 59)->format('Y-m-d H:i:s')])
+            ->whereHas('habitacionlugar.area.unidad', function ($query) use ($nombreUnidad) {
+                $query->where('nombreUnidad', $nombreUnidad);
+            })
+            ->when($estatusSeleccionado, function ($query) use ($estatusSeleccionado) {
+                return $query->where('estatusLyf', $estatusSeleccionado);
+            })
+            ->get();
 
-    // Nombre del archivo PDF
-    $fileName = 'LyF_reporte_' . substr($nombreUnidad, 0, 3) . '_' . now()->format('Ymd_His') . '.pdf';
+        $totalRegistros = $stats->count();
+        $totalCompletados = $stats->where('estatusLyf', 'Completado')->count();
+        $totalVencidos = $stats->where('estatusLyf', 'Vencido')->count();
+        $porcentajeRecuperados = $totalRegistros > 0 ? ($totalCompletados / $totalRegistros) * 100 : 0;
 
-    // Descargar el PDF
-    return $pdf->download($fileName);
-}
+        // Obtener la fecha actual para el reporte
+        $fechaReporte = now()->format('Y-m-d');
+
+        // Generar el PDF
+        $pdf = FacadePdf::loadView('pdf.reportelyf', [
+            'stats' => $stats,
+            'nombreUnidad' => $nombreUnidad,
+            'totalRegistros' => $totalRegistros,
+            'totalCompletados' => $totalCompletados,
+            'totalVencidos' => $totalVencidos,
+            'porcentajeRecuperados' => $porcentajeRecuperados,
+            'fechaInicio' => $fechaInicio,
+            'fechaFin' => $fechaFin,
+            'fechaReporte' => $fechaReporte,
+        ]);
+
+        // Nombre del archivo PDF
+        $fileName = 'LyF_reporte_' . substr($nombreUnidad, 0, 3) . '_' . now()->format('Ymd_His') . '.pdf';
+
+        // Descargar el PDF
+        return $pdf->download($fileName);
+    }
 
 
 

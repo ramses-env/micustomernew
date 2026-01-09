@@ -1,1 +1,1 @@
-import "./retrasados-CLC7ulZq.js";
+import "../Tickets/retrasados.js";

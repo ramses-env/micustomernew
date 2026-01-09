@@ -1,10 +1,10 @@
-import { r as E } from "./render-O5d7Qf9c.js";
-import { a as w } from "./modal-BhT3xIlM.js";
-import { r as x } from "./render-CX8QlXIH.js";
-import { v as d, a as m } from "./permitirCaracter-kQY0Oo2s.js";
-import { o as p } from "./index-DAjAp7lW.js";
-import "./retrasados-CLC7ulZq.js";
-import "./erroresFormulario-mIV_7DkH.js";
+import { r as E } from "../chunks/render-O5d7Qf9c.js";
+import { a as w } from "../chunks/modal-BhT3xIlM.js";
+import { r as x } from "../chunks/render-CX8QlXIH.js";
+import { v as d, a as m } from "../chunks/permitirCaracter-kQY0Oo2s.js";
+import { o as p } from "../chunks/index-DAjAp7lW.js";
+import "../Tickets/retrasados.js";
+import "../chunks/erroresFormulario-mIV_7DkH.js";
 document.addEventListener("DOMContentLoaded", () => {
   var c, i;
   const g = document.querySelectorAll(".option");

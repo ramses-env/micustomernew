@@ -5,6 +5,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import readline from "readline";
+import crypto from "crypto";
+import zlib from "zlib";
 
 dotenv.config();
 
@@ -58,16 +60,87 @@ async function verifyMasterToken() {
 }
 
 /* ==================================================================================
+   LOGICA DE ENCRIPTACION
+   ================================================================================== */
+/* ==================================================================================
+   LOGICA DE ENCRIPTACION
+   ================================================================================== */
+function encrypt(buffer, password) {
+  const algorithm = "aes-256-cbc";
+  const salt = crypto.randomBytes(16);
+  const iv = crypto.randomBytes(16);
+  const key = crypto.scryptSync(password, salt, 32);
+  const cipher = crypto.createCipheriv(algorithm, key, iv);
+
+  // Cifrar el buffer
+  const encrypted = Buffer.concat([cipher.update(buffer), cipher.final()]);
+
+  // Retornar: Salt(16) + IV(16) + ContenidoCifrado(...)
+  return Buffer.concat([salt, iv, encrypted]);
+}
+
+function decrypt(buffer, password) {
+  const algorithm = "aes-256-cbc";
+
+  // Validar longitud mínima (16 salt + 16 iv)
+  if (buffer.length < 32)
+    throw new Error("Archivo corrupto o demasiado corto.");
+
+  const salt = buffer.subarray(0, 16);
+  const iv = buffer.subarray(16, 32);
+  const encrypted = buffer.subarray(32);
+
+  const key = crypto.scryptSync(password, salt, 32);
+  const decipher = crypto.createDecipheriv(algorithm, key, iv);
+
+  const decrypted = Buffer.concat([
+    decipher.update(encrypted),
+    decipher.final(),
+  ]);
+  return decrypted;
+}
+
+/* ==================================================================================
    LOGICA DE BACKUP
    ================================================================================== */
 async function createBackup() {
-  console.log(`\n⏳ Iniciando respaldo de: ${dbConfig.database}...`);
+  console.log(`\n⏳ Preparando respaldo de: ${dbConfig.database}...`);
+
+  // Preguntar por encriptación
+  const encryptAnswer = await askQuestion(
+    "🔒 ¿Deseas cifrar el respaldo con contraseña? (s/n): "
+  );
+  const doEncrypt = encryptAnswer.toLowerCase().trim() === "s";
+  let password = null;
+
+  if (doEncrypt) {
+    while (!password) {
+      const p1 = await askQuestion("🔑 Ingresa la contraseña de cifrado: ");
+      const p2 = await askQuestion("🔑 Confirma la contraseña: ");
+      if (p1 === p2 && p1.length > 0) {
+        password = p1;
+      } else {
+        console.log(
+          "❌ Las contraseñas no coinciden o están vacías. Intenta de nuevo."
+        );
+      }
+    }
+  }
 
   const now = new Date();
   const dateStr = now.toISOString().split("T")[0]; // YYYY-MM-DD
   const timeStr = now.toTimeString().split(" ")[0].replace(/:/g, "-"); // HH-mm-ss
-  const filename = `${dateStr}_${timeStr}.sql`;
-  const filePath = path.join(backupDir, filename);
+
+  let filename = `${dateStr}_${timeStr}.sql`;
+  if (doEncrypt) filename += ".enc";
+
+  const finalPath = path.join(backupDir, filename);
+  // Archivo temporal para el volcado sql plano (si se va a encriptar)
+  const tempPath = doEncrypt
+    ? path.join(backupDir, `temp_${Date.now()}.sql`)
+    : finalPath;
+
+  console.log(`\n⏳ Generando volcado SQL...`);
 
   try {
     await mysqldump({
@@ -78,17 +151,37 @@ async function createBackup() {
         password: dbConfig.password,
         database: dbConfig.database,
       },
-      dumpToFile: filePath,
+      dumpToFile: tempPath,
       compressFile: false,
     });
-    console.log(`✅ Respaldo creado exitosamente!`);
+
+    if (doEncrypt) {
+      console.log(`🔐 Comprimiendo y Cifrando archivo...`);
+      // Leer archivo como Buffer (raw)
+      const rawBuffer = fs.readFileSync(tempPath);
+
+      // 1. Comprimir con Gzip
+      const compressedBuffer = zlib.gzipSync(rawBuffer);
+
+      // 2. Encriptar el buffer comprimido
+      const encryptedBuffer = encrypt(compressedBuffer, password);
+
+      fs.writeFileSync(finalPath, encryptedBuffer);
+
+      // Eliminar archivo temporal
+      if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+    }
+
+    console.log(`✅ Respaldo COMPLETO exitosamente!`);
     console.log(`📄 Archivo: ${filename}`);
+    if (doEncrypt) console.log(`🔒 Estado: CIFRADO (No olvides tu contraseña)`);
   } catch (error) {
     console.error(`❌ Error al crear el respaldo: ${error.message}`);
-    // Limpiar archivo vacío si se creó
-    if (fs.existsSync(filePath)) {
-      const stats = fs.statSync(filePath);
-      if (stats.size === 0) fs.unlinkSync(filePath);
+    // Limpieza
+    if (doEncrypt && fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+    if (fs.existsSync(finalPath)) {
+      const stats = fs.statSync(finalPath);
+      if (stats.size === 0) fs.unlinkSync(finalPath);
     }
   }
 }
@@ -98,7 +191,9 @@ async function createBackup() {
    ================================================================================== */
 async function restoreBackup() {
   // 1. Listar backups disponibles
-  const files = fs.readdirSync(backupDir).filter((f) => f.endsWith(".sql"));
+  const files = fs
+    .readdirSync(backupDir)
+    .filter((f) => f.endsWith(".sql") || f.endsWith(".enc"));
 
   if (files.length === 0) {
     console.log("⚠️  No hay respaldos disponibles en base_datos/respaldos/.");
@@ -167,7 +262,31 @@ async function restoreBackup() {
 
   let connection;
   try {
-    const sqlContent = fs.readFileSync(fullPath, "utf8");
+    let sqlContent;
+
+    // Detectar si es encriptado
+    // Detectar si es encriptado
+    if (selectedFile.endsWith(".enc")) {
+      const password = await askQuestion(
+        "🔑 Archivo CIFRADO. Ingresa la contraseña para desbloquear: "
+      );
+      console.log("🔓 Descifrando y descomprimiendo...");
+      try {
+        const fileContent = fs.readFileSync(fullPath); // Leer como Buffer
+        const decryptedBuffer = decrypt(fileContent, password);
+
+        // Descomprimir
+        const decompressedBuffer = zlib.gunzipSync(decryptedBuffer);
+        sqlContent = decompressedBuffer.toString("utf8");
+      } catch (e) {
+        console.error(e);
+        throw new Error(
+          "Contraseña incorrecta, archivo corrupto o formato incompatible."
+        );
+      }
+    } else {
+      sqlContent = fs.readFileSync(fullPath, "utf8");
+    }
 
     connection = await mysql.createConnection(dbConfig);
     await connection.query("SET FOREIGN_KEY_CHECKS = 0"); // Desactivar FK
@@ -277,21 +396,25 @@ async function mainMenu() {
 }
 
 // Iniciar
-if (process.env.APP_ENV === 'production') {
-    // Permitir SOLO respaldos en producción si se usa el flag, pero bloquear el menú interactivo que permite restauración
-    if (process.argv.includes('--backup')) {
-        // Continuar a la lógica de backup automático
-    } else {
-        console.error("\n⛔ ERROR FATAL: El modo interactivo de este script está BLOQUEADO en entornos de producción.");
-        console.error("   Para realizar un respaldo automático, usa: node scripts/db_manager.js --backup\n");
-        process.exit(1);
-    }
+if (process.env.APP_ENV === "production") {
+  // Permitir SOLO respaldos en producción si se usa el flag, pero bloquear el menú interactivo que permite restauración
+  if (process.argv.includes("--backup")) {
+    // Continuar a la lógica de backup automático
+  } else {
+    console.error(
+      "\n⛔ ERROR FATAL: El modo interactivo de este script está BLOQUEADO en entornos de producción."
+    );
+    console.error(
+      "   Para realizar un respaldo automático, usa: node scripts/db_manager.js --backup\n"
+    );
+    process.exit(1);
+  }
 }
 
-if (process.argv.includes('--backup')) {
-    createBackup().then(() => {
-        process.exit(0);
-    });
+if (process.argv.includes("--backup")) {
+  createBackup().then(() => {
+    process.exit(0);
+  });
 } else {
-    mainMenu();
+  mainMenu();
 }
