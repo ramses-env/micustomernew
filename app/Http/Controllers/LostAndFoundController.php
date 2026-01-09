@@ -571,8 +571,8 @@ class LostAndFoundController extends Controller
     public function exportPDF(Request $request)
     {
         // Aumentar límites de memoria y tiempo para reportes grandes
-        ini_set('memory_limit', '-1');
-        ini_set('max_execution_time', 600);
+        ini_set('memory_limit', '512M');
+        ini_set('max_execution_time', 300);
 
         // Obtener filtros de la solicitud
         $nombreUnidad = session('nombreUnidad', '');
