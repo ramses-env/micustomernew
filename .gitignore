@@ -9,6 +9,8 @@
 !/storage/app/
 !/storage/app/evidencias/
 !/storage/app/.gitignore
+!/storage/framework/
+!/storage/framework/**
 
 # Evidencias: solo carpeta
 /storage/app/evidencias/*
@@ -16,7 +18,9 @@
 
 # Ignorar storage generado
 /storage/app/public/
-/storage/framework/
+
 /storage/logs/
 
 /public/build
+public.zip
+vendor.zip
