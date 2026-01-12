@@ -19,7 +19,7 @@
             width: 100%;
             max-width: 700px;
             margin: 10px auto;
-            border: 1px solid #ddd;
+            /* border: 1px solid #ddd; */
             border-radius: 10px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
             background-color: #ffffff;
@@ -27,8 +27,8 @@
             position: relative;
         }
         .header {
-            background-color: #092034;
-            color: white;
+            background-color: #ffffff;
+            color: black;
             padding: 10px;
             border-radius: 10px 10px 0 0;
         }
@@ -60,7 +60,7 @@
         .content {
             padding: 10px;
             margin: 0 auto;
-            color: #333;
+            color: black;
             line-height: 1.4;
         }
         .divider {
@@ -74,11 +74,11 @@
             line-height: 1.5;
         }
         .content p strong {
-            color: #092034;
+            color: black;
         }
         .footer {
-            background-color: #092034;
-            color: #fff;
+            background-color: #ffffff;
+            color: black;
             text-align: center;
             padding: 10px;
             border-radius: 0 0 10px 10px;
@@ -108,7 +108,7 @@
                             <h3>{{ $objeto->habitacionlugar->area->unidad->nombreUnidad }}</h3>
                         </td>
                         <td class="header-logo">
-                            <img src="{{ public_path('img/MundoImperial1.png') }}" alt="Logo" />
+                            <img src="{{ public_path('img/MundoImperial.png') }}" alt="Logo" />
                         </td>
                     </tr>
                 </table>
@@ -130,11 +130,11 @@
                     <table style="width: 80%; margin: 2px auto; padding: 2px;">
                         <tr>
                             <td style="text-align: center; width: 50%; padding-left: 10px;">
-                                <p style="font-size: 14px; color: #092034;"><strong>Firma Anfitrión:</strong> </p>
+                                <p style="font-size: 14px; color: black;"><strong>Firma Anfitrión:</strong> </p>
                                 <p>__________________</p>
                             </td>
                             <td style="text-align: center; width: 50%; padding-right: 10px;">
-                                <p style="font-size: 14px; color: #092034;"><strong>Firma Destinatario:</strong> </p>
+                                <p style="font-size: 14px; color: black;"><strong>Firma Destinatario:</strong> </p>
                                 <p>__________________</p>
                             </td>
                         </tr>
@@ -160,7 +160,7 @@
                             <h3>{{ $objeto->habitacionlugar->area->unidad->nombreUnidad }}</h3>
                         </td>
                         <td class="header-logo">
-                            <img src="{{ public_path('img/MundoImperial1.png') }}" alt="Logo" />
+                            <img src="{{ public_path('img/MundoImperial.png') }}" alt="Logo" />
                         </td>
                     </tr>
                 </table>
@@ -182,11 +182,11 @@
                     <table style="width: 80%; margin: 5px auto; padding: 5px;">
                         <tr>
                             <td style="text-align: center; width: 50%; padding-left: 10px;">
-                                <p style="font-size: 14px; color: #092034;"><strong>Firma Anfitrión:</strong> </p>
+                                <p style="font-size: 14px; color: black;"><strong>Firma Anfitrión:</strong> </p>
                                 <p>__________________</p>
                             </td>
                             <td style="text-align: center; width: 50%; padding-right: 10px;">
-                                <p style="font-size: 14px; color: #092034;"><strong>Firma Destinatario:</strong> </p>
+                                <p style="font-size: 14px; color: black;"><strong>Firma Destinatario:</strong> </p>
                                 <p>__________________</p>
                             </td>
                         </tr>

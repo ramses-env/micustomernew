@@ -12,21 +12,21 @@
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background-color: #f9f9f9;
+            background-color: #ffffff;
         }
         .container {
             width: 100%;
             max-width: 1000px; /* Ajustado para formato horizontal */
             margin: 20px auto;
-            border: 1px solid #ddd;
+           /*  border: 1px solid #ddd; */
             border-radius: 10px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
             background-color: #ffffff;
             overflow: hidden;
         }
         .header {
-            background-color: #092034;
-            color: white;
+            background-color: #ffffff;
+            color: black;
             padding: 15px;
             border-radius: 10px 10px 0 0;
         }
@@ -68,7 +68,7 @@
             font-size: 14px;
         }
         .content p strong {
-            color: #092034;
+            color: black;
         }
         .simple-table {
             width: 100%;
@@ -76,14 +76,14 @@
             border-spacing: 0;
         }
         .simple-table th {
-            color: #092034; /* Texto azul para encabezados */
+            color: black; /* Texto negro para encabezados */
             font-size: 14px;
             text-align: center; /* Texto centrado */
             background-color: transparent; /* Sin color de fondo */
             padding: 5px; /* Espaciado interno */
         }
         .simple-table td {
-            color: #000; /* Texto negro para celdas */
+            color: black; /* Texto negro para celdas */
             font-size: 12px;
             text-align: center; /* Texto centrado */
             border: none; /* Sin bordes */
@@ -101,21 +101,21 @@
 }
 
 .detailed-table th, .detailed-table td {
-    border: 1px solid #ddd;
+    border: 1px solid #f1f1f1;
     padding: 8px;
     text-align: center;
     font-size: 12px;
 }
 
 .detailed-table th {
-    background-color: #092034;
-    color: white;
+    background-color: #ffffff;
+    color: black;
     font-size: 14px;
 }
 
         .footer {
-            background-color: #092034;
-            color: white;
+            background-color: #ffffff;
+            color: black;
             text-align: center;
             padding: 10px;
             border-radius: 0 0 10px 10px;
@@ -137,7 +137,7 @@
                         <h3>{{ $nombreUnidad }}</h3>
                     </td>
                     <td class="header-logo">
-                        <img src="{{ public_path('img/MundoImperial1.png') }}" alt="Logo">
+                        <img src="{{ public_path('img/MundoImperial.png') }}" alt="Logo">
                     </td>
                 </tr>
             </table>
