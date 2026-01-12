@@ -1,6 +1,0 @@
-[2026-01-12T15:49:22.303Z] Falló la migración: La base de datos 'mcsdb' no existe. Por favor créela primero.
-Details: Error: Unknown database 'mcsdb'
-    at Object.createConnectionPromise [as createConnection] (C:\Users\jmelo\Desktop\1. JOSUE IVAN MELO\PROYECTOS DE DESARROLLO\customer_service_2.0\node_modules\mysql2\promise.js:19:31)
-    at migrate (file:///C:/Users/jmelo/Desktop/1.%20JOSUE%20IVAN%20MELO/PROYECTOS%20DE%20DESARROLLO/customer_service_2.0/scripts/migrate_db.js:94:30)
-    at async file:///C:/Users/jmelo/Desktop/1.%20JOSUE%20IVAN%20MELO/PROYECTOS%20DE%20DESARROLLO/customer_service_2.0/scripts/migrate_db.js:265:5
-
