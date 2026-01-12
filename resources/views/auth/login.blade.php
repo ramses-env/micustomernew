@@ -71,6 +71,7 @@
                                 </div>
                             </div>                            
                         </form>
+                        <div class="version-text">Version: 2.0</div>
                     </section>
                 </div>
             </div>
