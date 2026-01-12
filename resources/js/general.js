@@ -1,9 +1,9 @@
 import { C as g } from "./Buscador/statistics.js";
 const y = async (r) => {
     const m = document.getElementById("myPieChart").getContext("2d"),
-      a = document.getElementById("totalPendientes").getAttribute("data-lost"),
-      c = document.getElementById("totalCompletados").getAttribute("data-lost"),
-      d = document.getElementById("totalVencidos").getAttribute("data-lost"),
+      a = Number(document.getElementById("totalPendientes").getAttribute("data-lost")),
+      c = Number(document.getElementById("totalCompletados").getAttribute("data-lost")),
+      d = Number(document.getElementById("totalVencidos").getAttribute("data-lost")),
       u = a + c + d,
       o = {
         labels: ["Pendientes", "Completados", "Vencidos"],
