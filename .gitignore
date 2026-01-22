@@ -2,6 +2,7 @@
 /vendorstorage
 /vendor
 /node_modules
+MCSDB.sql
 
 # Storage
 /storage/**
@@ -12,7 +13,7 @@
 !/storage/framework/
 !/storage/framework/**
 
-# Evidencias: solo carpeta
+# Evidencias: solo carpeta 
 /storage/app/evidencias/*
 !/storage/app/evidencias/.gitkeep
 
