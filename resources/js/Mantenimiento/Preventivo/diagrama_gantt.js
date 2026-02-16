@@ -263,6 +263,90 @@ document.addEventListener('DOMContentLoaded', function() {
         pdf.addImage(img, 'PNG', x, y, w, h);
         pdf.save('cronograma_mantenimiento.pdf');
     }
+
+    async function exportExcel() {
+        if (!window.ExcelJS) {
+            console.error('ExcelJS not loaded');
+            alert('Error: La librería ExcelJS no se ha cargado correctamente.');
+            return;
+        }
+        const workbook = new window.ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Cronograma');
+
+        // Columnas
+        worksheet.columns = [
+            { header: 'Folio', key: 'folio', width: 15 },
+            { header: 'Tarea / Actividad', key: 'titulo', width: 30 },
+            { header: 'Categoría', key: 'categoria', width: 25 },
+            { header: 'Inicio', key: 'inicio', width: 20 },
+            { header: 'Fin', key: 'fin', width: 20 },
+            { header: 'Estado', key: 'estado', width: 15 },
+            { header: 'Responsable', key: 'responsable', width: 20 },
+            { header: 'Prioridad', key: 'prioridad', width: 15 },
+        ];
+
+        // Estilos de cabecera
+        worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FF334155' } // Slate-700 similar to diagram header
+        };
+
+        // Datos
+        tickets.forEach(ticket => {
+            const row = worksheet.addRow({
+                folio: ticket.folio,
+                titulo: ticket.titulo,
+                categoria: ticket.categoria,
+                inicio: moment(ticket.inicio).format('DD/MM/YYYY HH:mm'),
+                fin: moment(ticket.fin).format('DD/MM/YYYY HH:mm'),
+                estado: ticket.estado,
+                responsable: ticket.responsable,
+                prioridad: ticket.prioridad
+            });
+
+            // Estilos de celda Estado (match CSS colors)
+            const estadoCell = row.getCell('estado');
+            let argbBg = 'FFFFFFFF';
+            let argbFg = 'FF000000';
+            
+            const e = (ticket.estado || '').toLowerCase();
+            if (e.includes('complet')) { // completed
+                argbBg = 'FFDCFCE7'; argbFg = 'FF16A34A';
+            } else if (e.includes('retras')) { // delayed
+                argbBg = 'FFFEE2E2'; argbFg = 'FFDC2626';
+            } else if (e.includes('progreso')) { // progress
+                argbBg = 'FFDBEAFE'; argbFg = 'FF2563EB';
+            } else { // scheduled (programado)
+                argbBg = 'FFE0F2FE'; argbFg = 'FF0284C7';
+            }
+
+            estadoCell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: argbBg }
+            };
+            estadoCell.font = {
+                color: { argb: argbFg },
+                bold: true
+            };
+            estadoCell.alignment = { horizontal: 'center' };
+        });
+
+        // Descargar
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cronograma_mantenimiento.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    }
+
     exportMenu?.addEventListener('click', async (e) => {
         const target = e.target;
         const el = target instanceof Element ? target.closest('.export-item') : null;
@@ -272,6 +356,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (type === 'png') await exportPNG();
         else if (type === 'jpg') await exportJPG();
         else if (type === 'pdf') await exportPDF();
+        else if (type === 'excel') await exportExcel();
     });
 
     // Highlight by color (legend and item hover)

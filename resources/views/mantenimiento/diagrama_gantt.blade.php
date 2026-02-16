@@ -319,12 +319,13 @@
                 position: absolute;
                 right: 0;
                 top: 36px;
-                background: rgba(51,65,85,0.95);
-                color: #fff;
+                background: #ffffff;
+                color: #475569;
                 padding: 10px;
                 border-radius: 8px;
                 display: none;
-                box-shadow: 0 6px 20px rgba(0,0,0,.2);
+                box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+                border: 1px solid #e2e8f0;
                 z-index: 50;
             }
             .export-menu.active { display: flex; gap: 10px; }
@@ -335,14 +336,18 @@
                 justify-content: center;
                 width: 60px;
                 height: 60px;
-                background: #0f172a;
+                background: #f8fafc;
                 border-radius: 8px;
                 cursor: pointer;
-                border: 1px solid #334155;
+                border: 1px solid #e2e8f0;
                 font-size: .75rem;
+                color: #334155;
             }
-            .export-item:hover { background: #1f2937; }
+            .export-item:hover { background: #f1f5f9; border-color: #cbd5e1; }
             .export-item i { font-size: 20px; margin-bottom: 6px; }
+            .export-item[data-type="jpg"] i { color: #0284c7; } /* Sky-600 */
+            .export-item[data-type="pdf"] i { color: #dc2626; } /* Red-600 */
+            .export-item[data-type="excel"] i { color: #16a34a; } /* Green-600 */
 
             /* Tooltip custom theme */
             .vis-tooltip {
@@ -461,6 +466,7 @@
         </style>
         <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
     </head>
 
     <section class="contenedor-estadisticas">
@@ -480,10 +486,6 @@
                         <i class="fa-solid fa-download"></i>
                     </button>
                     <div class="export-menu" id="exportMenu" aria-hidden="true">
-                        <div class="export-item" data-type="png" title="PNG">
-                            <i class="fa-regular fa-file-image"></i>
-                            PNG
-                        </div>
                         <div class="export-item" data-type="jpg" title="JPG">
                             <i class="fa-regular fa-file-image"></i>
                             JPG
@@ -491,6 +493,10 @@
                         <div class="export-item" data-type="pdf" title="PDF">
                             <i class="fa-regular fa-file-pdf"></i>
                             PDF
+                        </div>
+                        <div class="export-item" data-type="excel" title="Excel">
+                            <i class="fa-regular fa-file-excel"></i>
+                            Excel
                         </div>
                     </div>
                 </div>
