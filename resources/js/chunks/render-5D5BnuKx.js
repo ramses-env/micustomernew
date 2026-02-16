@@ -311,24 +311,58 @@ const b = (i, e, o, a, t, r) => {
             </div>
         </div>
     </div>
+    <div class="form-group">
+        <label class="switch">
+            <input type="checkbox" id="toggleSwitch">
+            <span class="slider"></span>
+        </label>
+        <label for="toggleSwitch">Programar para después</label>
+    </div>
+    <div class="form-row hidden-event-programated" id="eventoProgramado">
+        <div class="form-group">
+            <label for="fecha_programada">Fecha programada</label>
+            <input type="date" name="fecha_programada" id="fecha_programada" class="form-control" value="" required>
+        </div>
+        <div class="form-group">
+            <label for="hora_programada">Hora</label>
+            <select id="hora_programada" name="hora_programada" class="form-control" >
+                <option disabled selected>Seleccione una hora</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="minuto">Minuto</label>
+            <select id="minuto" name="minuto" >
+                <option disabled selected>Seleccione un minuto</option>
+            </select>
+        </div>
+    </div>
     <!-- Nuevo grupo de radio buttons para el tipo de mantenimiento -->
-    ${
-      o === "Mantenimiento"
-        ? `
-        <div class="form-row">
-            <div class="form-group">
-                <label>Tipo de mantenimiento</label>
-                <div class="tipo-mantenimiento">
-                    <input type="radio" name="tipoMantenimiento" id="preventivo" value="Preventivo" required>
-                    <label for="preventivo"><span class="radio-button"></span>Preventivo</label>
-
-                    <input type="radio" name="tipoMantenimiento" id="correctivo" value="Correctivo" required>
-                    <label for="correctivo"><span class="radio-button"></span>Correctivo</label>
-                </div>
-            </div>
-        </div>`
-        : ""
-    }
+    <div class="form-row">
+        <div class="form-group">
+            <label>Tipo de mantenimiento</label>
+            <label class="ios-checkbox blue">
+                  <input type="checkbox" id="preventivo" value="Preventivo">
+                  <div class="checkbox-wrapper">
+                    <div class="checkbox-bg"></div>
+                    <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
+                      <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
+                    </svg>
+                  </div>
+                  <span>Preventivo</span>
+            </label>
+            <label class="ios-checkbox red">
+                  <input type="checkbox" id="correctivo" value="Correctivo">
+                  <div class="checkbox-wrapper">
+                    <div class="checkbox-bg"></div>
+                    <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
+                      <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
+                    </svg>
+                  </div>
+                  <span>Correctivo</span>
+            </label>
+            <input type="hidden" name="tipoMantenimiento" id="tipoMantenimientoHidden" value="">
+        </div>
+    </div>
     <div class="form-group">
         <label for="comentarioMantenimiento">Comentarios</label>
         <textarea name="comentarioMantenimiento" id="comentarioMantenimiento" placeholder="Ingrese un comentario describiendo su solicitud" class="form-control"></textarea>
@@ -343,6 +377,22 @@ const b = (i, e, o, a, t, r) => {
     </div>
 </form>
     `),
+      // Eventos para asegurar selección única y setear el valor oculto
+      (function() {
+        const preventivo = a.querySelector("#preventivo");
+        const correctivo = a.querySelector("#correctivo");
+        const hidden = a.querySelector("#tipoMantenimientoHidden");
+        const sync = () => {
+          hidden && (hidden.value = preventivo?.checked ? "Preventivo" : correctivo?.checked ? "Correctivo" : "");
+        };
+        const handle = (e) => {
+          if (e.target === preventivo && preventivo.checked) correctivo && (correctivo.checked = false);
+          if (e.target === correctivo && correctivo.checked) preventivo && (preventivo.checked = false);
+          sync();
+        };
+        preventivo && preventivo.addEventListener("change", handle);
+        correctivo && correctivo.addEventListener("change", handle);
+      })(),
       a
     );
   };

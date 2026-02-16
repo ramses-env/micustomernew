@@ -647,6 +647,11 @@ class MantenimientoController extends Controller
             'moduleRedirect' => $moduleRedirect
         ]);
     }
+    public function diagramaGantt()
+    {
+        return view('mantenimiento.diagrama_gantt');
+    }
+
     public function mantenimientoEstadisticas(Request $request)
     {
         $unidadId = session('unidad_id');

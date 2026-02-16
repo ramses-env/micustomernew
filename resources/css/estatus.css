@@ -3,23 +3,33 @@
   justify-content: space-between;
   align-items: center;
   padding: 5px 50px;
+  gap: 10px;
+  flex-wrap: nowrap;
 }
 .status-container {
   display: flex;
   flex-wrap: wrap;
   padding: 5px;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .status-item {
   display: flex;
   align-items: center;
-  margin-right: 20px;
-  padding-left: 15px;
+  margin-right: 10px;
+  padding: 6px 15px;
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  background-color: transparent;
+  border: 1px solid transparent;
 }
 .status-item:hover {
-  animation: glow 1.5s infinite alternate;
-  border-radius: 20px;
-  box-shadow: 0 0 10px var(--dorado);
-  color: #fff;
+  background-color: #fff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
+  border-color: #e7e7e7;
 }
 .status-name {
   margin-right: 10px;
@@ -82,6 +92,8 @@
 .button-container {
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
+  gap: 10px;
 }
 .crearticket {
   display: inline-flex;
@@ -107,20 +119,28 @@ button.estadisticas {
   background: none;
   border: none;
   cursor: pointer;
-  margin-left: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
+button.filtroticket {
+  margin-left: 20px;
+}
+button.estadisticas {
+  margin-left: 27px;
+}
 button.filtroticket .fa-magnifying-glass,
-button.estadisticas .fa-chart-pie {
+button.estadisticas .fa-chart-pie,
+button.estadisticas .fa-chart-gantt {
   color: var(--dorado);
   font-size: 20px;
 }
 button.filtroticket:hover .fa-magnifying-glass,
 button.estadisticas:hover .fa-chart-pie,
+button.estadisticas:hover .fa-chart-gantt,
 button.filtroticket:active .fa-magnifying-glass,
-button.estadisticas:active .fa-chart-pie {
+button.estadisticas:active .fa-chart-pie,
+button.estadisticas:active .fa-chart-gantt {
   color: var(--azul-marino);
 }
 .ticket-container {
@@ -207,16 +227,21 @@ button.estadisticas:active .fa-chart-pie {
 }
 @media (max-width: 768px) {
   .contenedor-estatus {
-    flex-direction: column;
+    flex-direction: row;
     padding: 5px 20px;
+    gap: 8px;
+    flex-wrap: nowrap;
   }
   .status-container {
-    justify-content: center;
-    margin-bottom: 4px;
+    justify-content: flex-start;
+    margin-bottom: 0;
     font-size: 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .status-item {
-    margin: 5px 0;
+    margin: 0;
   }
   .ticket {
     flex-wrap: nowrap;
@@ -253,13 +278,17 @@ button.estadisticas:active .fa-chart-pie {
     padding: 8px 15px;
   }
   button.filtroticket .fa-magnifying-glass,
-  button.estadisticas .fa-chart-pie {
+  button.estadisticas .fa-chart-pie,
+  button.estadisticas .fa-chart-gantt {
     font-size: 16px;
   }
 }
 @media (max-width: 480px) {
   .contenedor-estatus {
     padding: 5px 10px;
+    flex-direction: row;
+    gap: 6px;
+    flex-wrap: nowrap;
   }
   .ticket {
     flex-direction: column;
@@ -281,11 +310,15 @@ button.estadisticas:active .fa-chart-pie {
     padding: 6px 10px;
   }
   button.filtroticket .fa-magnifying-glass,
-  button.estadisticas .fa-chart-pie {
+  button.estadisticas .fa-chart-pie,
+  button.estadisticas .fa-chart-gantt {
     font-size: 14px;
   }
   .status-container {
-    margin-bottom: 10px;
+    margin-bottom: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .status-item {
     margin-right: 10px;
@@ -296,10 +329,93 @@ button.estadisticas:active .fa-chart-pie {
     width: 28px;
   }
 }
-.selected-status {
-  padding: 2px;
-  animation: glow 1.5s infinite alternate;
-  border-radius: 20px;
-  box-shadow: 0 0 10px var(--dorado);
+/* Selected Status Styles - Inverted Colors */
+.status-item.selected-status {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  border-color: transparent;
+}
+
+/* Total / Tickets */
+#total.selected-status {
+  background-color: var(--lila);
+}
+#total.selected-status .nombre-ticket {
   color: #fff;
+}
+#total.selected-status .circulo-tickets {
+  background-color: #fff;
+  color: var(--lila);
+}
+
+/* Pendiente */
+#pendiente.selected-status {
+  background-color: var(--azul);
+}
+#pendiente.selected-status .nombre-pendiente {
+  color: #fff;
+}
+#pendiente.selected-status .circulo-pendiente {
+  background-color: #fff;
+  color: var(--azul);
+}
+
+/* En Progreso */
+#enprogreso.selected-status {
+  background-color: var(--amarillo);
+}
+#enprogreso.selected-status .nombre-enprogreso {
+  color: #fff;
+}
+#enprogreso.selected-status .circulo-enprogreso {
+  background-color: #fff;
+  color: var(--amarillo);
+}
+
+/* Completado */
+#completado.selected-status {
+  background-color: var(--verde);
+}
+#completado.selected-status .nombre-completado {
+  color: #fff;
+}
+#completado.selected-status .circulo-completado {
+  background-color: #fff;
+  color: var(--verde);
+}
+
+/* Retrasado */
+#retrasado.selected-status {
+  background-color: var(--rojo);
+}
+#retrasado.selected-status .nombre-retrasado {
+  color: #fff;
+}
+#retrasado.selected-status .circulo-retrasado {
+  background-color: #fff;
+  color: var(--rojo);
+}
+
+/* Vencido */
+#vencido.selected-status {
+  background-color: var(--rojo);
+}
+#vencido.selected-status .nombre-vencido {
+  color: #fff;
+}
+#vencido.selected-status .circulo-vencido {
+  background-color: #fff;
+  color: var(--rojo);
+}
+
+/* Cerrado */
+#cerrado.selected-status {
+  background-color: var(--azul-marino);
+}
+#cerrado.selected-status .nombre-cerrado {
+  color: #fff;
+}
+#cerrado.selected-status .circulo-cerrado {
+  background-color: #fff;
+  color: var(--azul-marino);
 }

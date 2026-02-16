@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const n = document.getElementById(o);
     (f(o),
       n.classList.add("active"),
-      o === "mantenimientoExterno" ? (u(o, n), p()) : u(o, n, s),
+      o === "mantenimientoExterno" ? (u(o, n), p()) : (u(o, n, s), p()),
       i(),
       m());
   }
@@ -38,9 +38,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const r = document.getElementById(a);
     (r.classList.add("active"),
       u(a, r, s),
+      p(),
       i(),
-      m(),
-      a === "mantenimientoExterno" && p());
+      m());
   }
   function u(n, a, r) {
     let e;

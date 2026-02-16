@@ -51,7 +51,7 @@
                                 <a href="{{ route('bienvenida') }}" class="separadormd"><i class="fa-solid fa-house"></i>Inicio</a>
                                 
                                 @if(Auth::user()->rol->nombreRol === 'Master' || (Auth::user()->rol->nombreRol === 'Administrador' && $hasUnities))
-                                    <a href="{{ route('unidadNegocio') }}">Cambiar unidad</a>
+                                    <a href="{{ route('unidadNegocio') }}"><i class="fa-solid fa-building fa-fw"></i>Cambiar unidad</a>
                                 @endif
 
                                 @php
@@ -61,18 +61,18 @@
                                     Log::info('Unidad del usuario:', ['nombreUnidad' => Auth::user()->unidad->nombreUnidad ?? '--']);
                                 @endphp
 
-                                <a href="{{ route('usuario.gestionar') }}">Usuarios</a>
-                                <a href="{{ route('etiqueta.gestionar') }}">Etiquetas</a>
-                                <a href="{{ route('departamento.gestionar') }}">Departamentos</a>
-                                <a href="{{ route('AreaLugar.gestionar') }}">Habitación / Lugar</a>
-                                <a href="{{ route('presupuesto.gestionar') }}">Presupuesto</a>
+                                <a href="{{ route('usuario.gestionar') }}"><i class="fa-solid fa-users fa-fw"></i>Usuarios</a>
+                                <a href="{{ route('etiqueta.gestionar') }}"><i class="fa-solid fa-tags fa-fw"></i>Etiquetas</a>
+                                <a href="{{ route('departamento.gestionar') }}"><i class="fa-solid fa-sitemap fa-fw"></i>Departamentos</a>
+                                <a href="{{ route('AreaLugar.gestionar') }}"><i class="fa-solid fa-map-location-dot fa-fw"></i>Habitación / Lugar</a>
+                                <a href="{{ route('presupuesto.gestionar') }}"><i class="fa-solid fa-money-bill-wave fa-fw"></i>Presupuesto</a>
                             @else
                                 @if(Auth::user()->rol->nombreRol === 'Master')
-                                    <a href="{{ route('unidad.gestionar') }}">Gestionar unidades</a>
+                                    <a href="{{ route('unidad.gestionar') }}"><i class="fa-solid fa-city fa-fw"></i>Gestionar unidades</a>
                                 @endif
                             @endunless
                         @elseif($hasUnities)    
-                        <a href="{{ route('unidadNegocio') }}">Cambiar unidad</a>
+                        <a href="{{ route('unidadNegocio') }}"><i class="fa-solid fa-building fa-fw"></i>Cambiar unidad</a>
                         @endif
                         <a href="{{ route('logout') }}" class="separadormd"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
                     </div>

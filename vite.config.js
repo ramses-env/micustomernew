@@ -31,6 +31,7 @@ export default defineConfig({
                 'resources/js/LostFound/form.js',
                 'resources/js/LostFound/index.js',
                 'resources/js/LostFound/render.js',
+                'resources/js/Mantenimiento/Preventivo/diagrama_gantt.js',
                 'resources/js/Mantenimiento/form.js',
                 'resources/js/Mantenimiento/index.js',
                 'resources/js/Mantenimiento/render.js',

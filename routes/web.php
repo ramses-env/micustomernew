@@ -158,6 +158,7 @@ Route::middleware('auth')->group(function () {
 
         // Reports
         Route::get('/estadisticas', [MantenimientoController::class, 'consultarEstadisticas'])->name('consultarEstadisticas');
+        Route::get('/diagrama-gantt', [MantenimientoController::class, 'diagramaGantt'])->name('diagramaGantt');
         Route::get('/api/estadisticas', [MantenimientoController::class, 'mantenimientoEstadisticas']);
         Route::get('/export-excel', [MantenimientoController::class, 'exportExcel'])->name('exportExcel');
 
