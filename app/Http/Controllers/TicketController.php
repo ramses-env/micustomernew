@@ -241,14 +241,18 @@ class TicketController extends Controller
             $ticket->usuario_idUsuario = Auth::id();
             $ticket->habitacionLugar_idHL = $validated['idHabitacionHuesped'];
             $ticket->descripcionTicket = $request->input('descripcionTicket', '');
-            // Validar si el campo de fecha y hora programada existiria
-            if ($validated['fecha_programada'] && $validated['hora_programada']) {
-                // Crear un objeto DateTime con la fecha programada
+            // Marcar Preventivo en automático cuando el usuario activa el programado
+            // y define al menos una fecha; si falta hora/minuto, se asigna un valor por defecto.
+            if (!empty($validated['fecha_programada'])) {
                 $dateProgrammed = new DateTime($validated['fecha_programada']);
-                // Asignar la hora y el minuto programados
-                $dateProgrammed->setTime($validated['hora_programada'], $validated['minuto']);
+                $hora = isset($validated['hora_programada']) && $validated['hora_programada'] !== null
+                    ? (int) $validated['hora_programada']
+                    : 9; // default 09:00
+                $min = isset($validated['minuto']) && $validated['minuto'] !== null
+                    ? (int) $validated['minuto']
+                    : 0; // default :00
+                $dateProgrammed->setTime($hora, $min);
                 $ticket->fecha_programada = $dateProgrammed->format('Y-m-d H:i:s');
-                // Marcar ticket como Preventivo cuando se programa una fecha/hora
                 $ticket->tipoTicket = 'Preventivo';
             }
             // Guardar el ticket en la base de datos

@@ -101,16 +101,16 @@ public $timestamps = false;
     public static function getTickets($filters = [])
     {
         $query = DB::table('moduloticket as mt')
-            ->join('etiqueta as e', 'mt.etiqueta_idEtiqueta', '=', 'e.idEtiqueta')
-            ->join('departamentoticket as dt', 'e.departamentoTicket_idDepartamento', '=', 'dt.idDepartamentoTicket')
-            ->join('departamentos as d', 'dt.departamento_idDepartamento', '=', 'd.id_departamento')
+            ->leftJoin('etiqueta as e', 'mt.etiqueta_idEtiqueta', '=', 'e.idEtiqueta')
+            ->leftJoin('departamentoticket as dt', 'e.departamentoTicket_idDepartamento', '=', 'dt.idDepartamentoTicket')
+            ->leftJoin('departamentos as d', 'dt.departamento_idDepartamento', '=', 'd.id_departamento')
             ->join('usuario as u', 'mt.usuario_idUsuario', '=', 'u.idUsuario')
             ->leftJoin('usuario as u_asignado', 'mt.usuarioAsignadoTicket', '=', 'u_asignado.idUsuario')
-            ->join('departamentogeneral as dg', 'u.departamentoGeneral_idDepartamentoGeneral', '=', 'dg.idDepartamentoGeneral')
-            ->join('departamentos as dep', 'dg.departamento_idDepartamento', '=', 'dep.id_departamento')
-            ->join('habitacionlugar as hl', 'mt.habitacionLugar_idHL', '=', 'hl.idHL')
-            ->join('areas as a', 'hl.areas_idAreas', '=', 'a.idAreas')
-            ->join('unidad as un', 'a.unidad_idUnidad', '=', 'un.idUnidad');
+            ->leftJoin('departamentogeneral as dg', 'u.departamentoGeneral_idDepartamentoGeneral', '=', 'dg.idDepartamentoGeneral')
+            ->leftJoin('departamentos as dep', 'dg.departamento_idDepartamento', '=', 'dep.id_departamento')
+            ->leftJoin('habitacionlugar as hl', 'mt.habitacionLugar_idHL', '=', 'hl.idHL')
+            ->leftJoin('areas as a', 'hl.areas_idAreas', '=', 'a.idAreas')
+            ->leftJoin('unidad as un', 'a.unidad_idUnidad', '=', 'un.idUnidad');
 
         if (!empty($filters['unidadId'])) {
             $query->where('un.idUnidad', '=', $filters['unidadId']);

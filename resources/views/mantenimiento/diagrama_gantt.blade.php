@@ -2,6 +2,10 @@
     <head>
         @vite(['resources/css/estadisticas.css'])
         <style>
+            .contenedor-estadisticas {
+                margin-top: 24px;
+            }
+
             /* Container Styling */
             .gantt-container {
                 background: #fff;
@@ -12,11 +16,21 @@
                 position: relative;
                 --gantt-col-width: 130px;
                 --gantt-col-count: 6;
-                --gantt-row-height: 28px;
+                /* Ajustar altura de fila para que se ajuste mejor al contenido */
+                --gantt-row-height: 37px;
+                /* Anchos específicos por columna (manteniendo el total: 780px) */
+                --col-task: 190px;
+                --col-place: 110px;
+                --col-resp: 120px;
+                --col-cost: 100px;
+                --col-class: 120px;
+                --col-type: 120px;
+                
                 opacity: 0;
                 transform: translateY(8px);
                 transition: opacity .6s ease, transform .6s ease;
             }
+            /* Revertir altura auto forzada: dejar que vis calcule la altura correcta */
 
             .gantt-container.is-ready {
                 opacity: 1;
@@ -65,12 +79,19 @@
                 border-right: 1px solid rgba(255,255,255,0.12);
                 display: flex;
                 align-items: center;
-                justify-content: flex-start;
+                justify-content: center;
             }
 
             /* Column Widths */
             .gantt-header-cell:not(.col-timeline) { width: var(--gantt-col-width); flex-shrink: 0; }
             .col-timeline { flex-grow: 1; justify-content: center; border-right: none; }
+            /* Column specific widths (override) */
+            .gantt-header-cell.col-task { width: var(--col-task); justify-content: flex-start; }
+            .gantt-header-cell.col-place { width: var(--col-place); }
+            .gantt-header-cell.col-resp { width: var(--col-resp); }
+            .gantt-header-cell.col-cost { width: var(--col-cost); }
+            .gantt-header-cell.col-class { width: var(--col-class); }
+            .gantt-header-cell.col-type { width: var(--col-type); }
 
             /* Vis Timeline Overrides for "Table" look */
             .vis-timeline {
@@ -92,7 +113,7 @@
             .gantt-container.is-ready .vis-panel.vis-background { transition-delay: 240ms; }
 
             .vis-panel.vis-left {
-                width: calc(var(--gantt-col-width) * var(--gantt-col-count, 6)) !important;
+                width: calc(var(--col-task) + var(--col-place) + var(--col-resp) + var(--col-cost) + var(--col-class) + var(--col-type)) !important;
                 background-color: #fff;
                 border-right: 1px solid #e2e8f0;
             }
@@ -100,7 +121,8 @@
             .vis-label {
                 padding: 0 !important;
                 border-bottom: 1px solid #f1f5f9;
-                height: var(--gantt-row-height) !important;
+             /*   height: var(--gantt-row-height) !important;*/
+                box-sizing: border-box;
             }
 
             .vis-label .vis-inner {
@@ -122,12 +144,17 @@
                 flex-shrink: 0;
                 padding: 8px 10px;
                 border-right: 1px solid #f1f5f9;
-                text-align: left;
+                text-align: center;
                 color: #334155;
                 font-size: 1.05rem;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-sizing: border-box;
             }
             .vis-label .vis-inner > div > div:nth-child(1) {
-                width: var(--gantt-col-width);
+                width: var(--col-task);
                 flex-shrink: 0;
                 border-right: 1px solid #f1f5f9;
                 overflow: hidden;
@@ -135,25 +162,27 @@
                 text-overflow: ellipsis;
                 font-weight: 600;
                 color: #1e293b;
+                justify-content: flex-start;
+                text-align: left;
             }
-            .vis-label .vis-inner > div > div:nth-child(2) { width: var(--gantt-col-width); }
+            .vis-label .vis-inner > div > div:nth-child(2) { width: var(--col-place); }
             .vis-label .vis-inner > div > div:nth-child(3) {
-                width: var(--gantt-col-width);
+                width: var(--col-resp);
                 flex-shrink: 0;
                 border-right: 1px solid #f1f5f9;
             }
             .vis-label .vis-inner > div > div:nth-child(4) {
-                width: var(--gantt-col-width);
+                width: var(--col-cost);
                 flex-shrink: 0;
                 border-right: 1px solid #f1f5f9;
             }
             .vis-label .vis-inner > div > div:nth-child(5) {
-                width: var(--gantt-col-width);
+                width: var(--col-class);
                 flex-shrink: 0;
                 border-right: 1px solid #f1f5f9;
             }
             .vis-label .vis-inner > div > div:nth-child(6) {
-                width: var(--gantt-col-width);
+                width: var(--col-type);
                 flex-shrink: 0;
                 border-right: 1px solid #f1f5f9;
             }
@@ -172,14 +201,14 @@
                 height: 100%;
                 display: flex;
                 align-items: center;
-                justify-content: flex-start;
+                justify-content: center;
                 border-right: 1px solid #f1f5f9;
                 overflow: hidden;
                 white-space: nowrap;
                 text-overflow: ellipsis;
             }
             
-            .gantt-cell.task-name { font-weight: 500; color: #1e293b; }
+            .gantt-cell.task-name { font-weight: 500; color: #1e293b; justify-content: flex-start; }
             .gantt-cell.date { justify-content: center; color: #64748b; font-size: 0.8rem; }
             .gantt-cell.status { justify-content: center; }
 
@@ -217,6 +246,15 @@
                 align-items: center;
                 height: 100%;
                 line-height: var(--gantt-row-height);
+            }
+
+            /* Utilidad: tamaño de celda/row de la línea de tiempo */
+            .gantt-cell-size {
+                width: var(--gantt-col-width);
+                min-height: var(--gantt-row-height);
+                display: flex;
+                align-items: center;
+                box-sizing: border-box;
             }
 
             /* Professional Colors */
@@ -283,7 +321,7 @@
                 top: 56px;
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
+                gap: 6px;
                 padding: 10px;
                 background: rgba(255,255,255,0.95);
                 border: 1px solid #e2e8f0;
@@ -292,6 +330,8 @@
                 color: #475569;
                 font-size: 0.85rem;
                 z-index: 20;
+                cursor: move;
+                user-select: none;
             }
             .legend-item {
                 display: inline-flex;
@@ -299,9 +339,11 @@
                 gap: 8px;
                 cursor: pointer;
                 user-select: none;
-                padding: 6px 10px;
+                padding: 4px 6px;
                 border-radius: 6px;
                 transition: background-color .2s ease;
+                background: transparent;
+                border: none;
             }
             .legend-item:hover { background-color: #f1f5f9; }
             .legend-swatch {
@@ -314,13 +356,14 @@
             .legend-swatch.status-completed { background: var(--verde); }
             .legend-swatch.status-delayed { background: var(--rojo); }
             .legend-swatch.status-closed { background: var(--azul-marino); }
+            .header-section .controls { flex-wrap: wrap; gap: 10px; }
 
             @media (max-width: 900px) {
                 .gantt-legend {
                     position: static;
                     flex-direction: row;
                     gap: 12px;
-                    padding: 10px 20px 0 20px;
+                    padding: 10px 0 0 0;
                     box-shadow: none;
                     border: none;
                     background: transparent;
@@ -503,6 +546,19 @@
         <div class="header-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 0 20px;">
             <h2 class="titulo-estadisticas" style="margin: 0; text-align: center; flex: 1;">Mantenimiento Preventivo</h2>
             <div class="controls" style="display:flex; gap:8px; align-items:center;">
+                <button class="btn-action" id="btnPrevMonth" title="Mes anterior" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <input type="month" id="filtroMes" title="Filtrar por mes" style="border:1px solid #cbd5e1; padding:4px 6px; border-radius:4px;">
+                <button class="btn-action" id="btnNextMonth" title="Mes siguiente" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button class="btn-action" id="btnMesActual" title="Mes actual" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                    <i class="fa-solid fa-calendar-day"></i>
+                </button>
+                <button class="btn-action" id="btnRefresh" title="Actualizar" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
                 <button class="btn-action" id="btnZoomIn" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer;"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
                 <button class="btn-action" id="btnZoomOut" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer;"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
                 <div class="export-wrapper">
@@ -528,13 +584,6 @@
         </div>
         
         <div class="gantt-container" style="margin: 0 20px;">
-            <div class="gantt-legend" id="ganttLegend">
-                <div class="legend-item" data-status="pending"><span class="legend-swatch status-pending"></span> Pendiente</div>
-                <div class="legend-item" data-status="inprogress"><span class="legend-swatch status-inprogress"></span> En Progreso</div>
-                <div class="legend-item" data-status="completed"><span class="legend-swatch status-completed"></span> Completado</div>
-                <div class="legend-item" data-status="delayed"><span class="legend-swatch status-delayed"></span> Retrasado</div>
-                <div class="legend-item" data-status="closed"><span class="legend-swatch status-closed"></span> Cerrado</div>
-            </div>
             <div class="gantt-header">
                 <div class="gantt-header-cell col-task">Tarea / Actividad</div>
                 <div class="gantt-header-cell col-place">Lugar</div>
@@ -544,7 +593,14 @@
                 <div class="gantt-header-cell col-type">Tipo de Actividad</div>
                 <div class="gantt-header-cell col-timeline">Linea de Tiempo</div>
             </div>
-            <div id="visualization"></div>
+            <div class="gantt-legend" id="ganttLegend">
+                <div class="legend-item" data-status="pending"><span class="legend-swatch status-pending"></span> Pendiente</div>
+                <div class="legend-item" data-status="inprogress"><span class="legend-swatch status-inprogress"></span> En Progreso</div>
+                <div class="legend-item" data-status="completed"><span class="legend-swatch status-completed"></span> Completado</div>
+                <div class="legend-item" data-status="delayed"><span class="legend-swatch status-delayed"></span> Retrasado</div>
+                <div class="legend-item" data-status="closed"><span class="legend-swatch status-closed"></span> Cerrado</div>
+            </div>
+            <div id="visualization" data-url="{{ route('mantenimiento.api.gantt.preventivo') }}"></div>
         </div>
     </section>
 

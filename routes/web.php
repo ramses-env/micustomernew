@@ -22,6 +22,7 @@ use App\Http\Controllers\AreaLugarController;
 use App\Http\Controllers\Api\Glitch\GlitchApiController;
 use App\Http\Controllers\Api\LostFound\LostFoundApiController;
 use App\Http\Controllers\Api\Mantenimiento\ManttoTicketsApiController;
+use App\Http\Controllers\Api\Mantenimiento\PreventivoGanttController;
 use App\Http\Controllers\Api\Tecnologia\TecnologiaApiController;
 use App\Http\Controllers\Api\Tickets\ModuleTicketsApiController;
 
@@ -161,6 +162,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/diagrama-gantt', [MantenimientoController::class, 'diagramaGantt'])->name('diagramaGantt');
         Route::get('/api/estadisticas', [MantenimientoController::class, 'mantenimientoEstadisticas']);
         Route::get('/export-excel', [MantenimientoController::class, 'exportExcel'])->name('exportExcel');
+        // API Gantt Preventivo (Tickets del módulo interno)
+        Route::get('/api/gantt/preventivo', [PreventivoGanttController::class, 'index'])->name('api.gantt.preventivo');
 
         // Actions
         Route::prefix('{idModuloMantenimiento}')->group(function () {
