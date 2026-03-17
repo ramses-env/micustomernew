@@ -204,4 +204,28 @@ class TicketFilter
         ];
         return $statusCounts;
     }
+
+    public static function filterByProgrammedWindow($tickets)
+    {
+        $today = new DateTime();
+        $filtered = collect($tickets)->filter(function ($ticket) use ($today) {
+            return self::shouldShowByProgrammedWindow($ticket, $today);
+        });
+        return $filtered->values()->all();
+    }
+
+    private static function shouldShowByProgrammedWindow($ticket, $today)
+    {
+        if (isset($ticket->tipo) && mb_strtolower($ticket->tipo) === 'preventivo' && !empty($ticket->fecha_programada)) {
+            $programmed = new DateTime($ticket->fecha_programada);
+            $threshold = (clone $programmed)->modify('-24 hours');
+            return $today >= $threshold;
+        }
+        if (isset($ticket->tipoTicket) && mb_strtolower($ticket->tipoTicket) === 'preventivo' && !empty($ticket->fecha_programada)) {
+            $programmed = new DateTime($ticket->fecha_programada);
+            $threshold = (clone $programmed)->modify('-24 hours');
+            return $today >= $threshold;
+        }
+        return true;
+    }
 }

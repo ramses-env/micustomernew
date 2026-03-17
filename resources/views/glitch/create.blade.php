@@ -78,12 +78,12 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="llegadaHuesped">Llegada del huésped</label>
-                    <input type="date" id="llegadaHuesped" name="llegadaHuesped" value="{{ old('llegadaHuesped') }}">
+                    <input type="date" id="llegadaHuesped" name="llegadaHuesped" value="{{ old('llegadaHuesped') }}" min="{{ date('Y-m-d') }}">
                 </div>
 
                 <div class="form-group">
                     <label for="salidaHuesped">Salida del huésped</label>
-                    <input type="date" id="salidaHuesped" name="salidaHuesped" value="{{ old('salidaHuesped') }}">
+                    <input type="date" id="salidaHuesped" name="salidaHuesped" value="{{ old('salidaHuesped') }}" min="{{ date('Y-m-d') }}">
                 </div>
             </div>
 
@@ -103,6 +103,6 @@
 @include('components.modalCodigoConfirmacion')
 
 @push('scripts')
-@vite(['resources/js/busqueda.js', 'resources/js/Glitch/form.js', 'resources/js/erroresFormulario.js', 'resources/js/permitirCaracter.js'])
+@vite(['resources/js/busqueda.js', 'resources/js/fechaMinHoy.js', 'resources/js/Glitch/form.js', 'resources/js/erroresFormulario.js', 'resources/js/permitirCaracter.js'])
 @endpush
 </x-layout>

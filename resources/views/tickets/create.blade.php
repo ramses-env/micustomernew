@@ -43,7 +43,7 @@
                             </strong>
                         </label>
                         <input type="date" name="llegadaHuespedTicket" id="llegadaHuespedTicket" class="form-control"
-                            value="{{ old('llegadaHuespedTicket') }}">
+                            value="{{ old('llegadaHuespedTicket') }}" min="{{ date('Y-m-d') }}">
                     </div>
 
                     <div class="form-group">
@@ -53,7 +53,7 @@
                             </strong>
                         </label>
                         <input type="date" name="salidaHuespedTicket" id="salidaHuespedTicket" class="form-control"
-                            value="{{ old('salidaHuespedTicket') }}">
+                            value="{{ old('salidaHuespedTicket') }}" min="{{ date('Y-m-d') }}">
                     </div>
                 </div>
 
@@ -116,7 +116,7 @@
                         <input type="checkbox" id="toggleSwitch">
                         <span class="slider"></span>
                     </label>
-                    Programar para después
+                    Mantenimiento Preventivo
                 </div>
                 <div class="form-row hidden-event-programated" id="eventoProgramado">
                     <div class="form-group">
@@ -161,6 +161,6 @@
     @include('components.modalCodigoConfirmacion')
 
     @push('scripts')
-        @vite(['resources/js/busqueda.js', 'resources/js/erroresFormulario.js', 'resources/js/permitirCaracter.js', 'resources/js/ticketsForm.js','resources/js/Tickets/form.js'])
+        @vite(['resources/js/busqueda.js', 'resources/js/erroresFormulario.js', 'resources/js/permitirCaracter.js', 'resources/js/fechaMinHoy.js', 'resources/js/ticketsForm.js','resources/js/Tickets/form.js'])
     @endpush
 </x-layout>

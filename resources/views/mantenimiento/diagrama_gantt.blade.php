@@ -10,6 +10,9 @@
                 overflow: hidden;
                 font-family: 'Inter', system-ui, -apple-system, sans-serif;
                 position: relative;
+                --gantt-col-width: 130px;
+                --gantt-col-count: 6;
+                --gantt-row-height: 28px;
                 opacity: 0;
                 transform: translateY(8px);
                 transition: opacity .6s ease, transform .6s ease;
@@ -48,27 +51,25 @@
             /* Header Styling (Fake Table Header) */
             .gantt-header {
                 display: flex;
-                background-color: #f8f9fa;
+                background-color: #092034;
                 border-bottom: 1px solid #e2e8f0;
                 font-weight: 600;
-                color: #475569;
+                color: #ffffff;
                 font-size: 1rem;
                 height: 48px;
                 align-items: center;
             }
             
             .gantt-header-cell {
-                padding: 0 12px;
-                border-right: 1px solid #e2e8f0;
+                padding: 0 8px;
+                border-right: 1px solid rgba(255,255,255,0.12);
                 display: flex;
                 align-items: center;
+                justify-content: flex-start;
             }
 
             /* Column Widths */
-            .col-task { width: 250px; flex-shrink: 0; }
-            .col-start { width: 100px; flex-shrink: 0; text-align: center; justify-content: center; }
-            .col-end { width: 100px; flex-shrink: 0; text-align: center; justify-content: center; }
-            .col-status { width: 100px; flex-shrink: 0; text-align: center; justify-content: center; }
+            .gantt-header-cell:not(.col-timeline) { width: var(--gantt-col-width); flex-shrink: 0; }
             .col-timeline { flex-grow: 1; justify-content: center; border-right: none; }
 
             /* Vis Timeline Overrides for "Table" look */
@@ -91,7 +92,7 @@
             .gantt-container.is-ready .vis-panel.vis-background { transition-delay: 240ms; }
 
             .vis-panel.vis-left {
-                width: 550px !important; /* Total width of left columns */
+                width: calc(var(--gantt-col-width) * var(--gantt-col-count, 6)) !important;
                 background-color: #fff;
                 border-right: 1px solid #e2e8f0;
             }
@@ -99,12 +100,14 @@
             .vis-label {
                 padding: 0 !important;
                 border-bottom: 1px solid #f1f5f9;
+                height: var(--gantt-row-height) !important;
             }
 
             .vis-label .vis-inner {
                 padding: 0 !important;
                 display: block;
                 width: 100%;
+                height: 100%;
             }
             /* Fallback: si el contenido del label viene como divs simples, formatear en columnas */
             .vis-label .vis-inner > div {
@@ -114,10 +117,18 @@
                 font-size: 1.15rem;
                 color: #334155;
             }
-            .vis-label .vis-inner > div > div:nth-child(1) {
-                width: 250px;
+            .vis-label .vis-inner > div > div {
+                width: var(--gantt-col-width);
                 flex-shrink: 0;
-                padding: 8px 12px;
+                padding: 8px 10px;
+                border-right: 1px solid #f1f5f9;
+                text-align: left;
+                color: #334155;
+                font-size: 1.05rem;
+            }
+            .vis-label .vis-inner > div > div:nth-child(1) {
+                width: var(--gantt-col-width);
+                flex-shrink: 0;
                 border-right: 1px solid #f1f5f9;
                 overflow: hidden;
                 white-space: nowrap;
@@ -125,20 +136,26 @@
                 font-weight: 600;
                 color: #1e293b;
             }
-            .vis-label .vis-inner > div > div:nth-child(2),
-            .vis-label .vis-inner > div > div:nth-child(3),
-            .vis-label .vis-inner > div > div:nth-child(4) {
-                width: 100px;
+            .vis-label .vis-inner > div > div:nth-child(2) { width: var(--gantt-col-width); }
+            .vis-label .vis-inner > div > div:nth-child(3) {
+                width: var(--gantt-col-width);
                 flex-shrink: 0;
-                padding: 12px 16px;
                 border-right: 1px solid #f1f5f9;
-                text-align: center;
-                color: #334155;
-                font-size: 1.05rem;
             }
             .vis-label .vis-inner > div > div:nth-child(4) {
-                /* estado/badge columna */
-                color: #334155;
+                width: var(--gantt-col-width);
+                flex-shrink: 0;
+                border-right: 1px solid #f1f5f9;
+            }
+            .vis-label .vis-inner > div > div:nth-child(5) {
+                width: var(--gantt-col-width);
+                flex-shrink: 0;
+                border-right: 1px solid #f1f5f9;
+            }
+            .vis-label .vis-inner > div > div:nth-child(6) {
+                width: var(--gantt-col-width);
+                flex-shrink: 0;
+                border-right: 1px solid #f1f5f9;
             }
 
             /* Group Row Content */
@@ -151,10 +168,11 @@
             }
 
             .gantt-cell {
-                padding: 12px 16px;
+                padding: 8px 10px;
                 height: 100%;
                 display: flex;
                 align-items: center;
+                justify-content: flex-start;
                 border-right: 1px solid #f1f5f9;
                 overflow: hidden;
                 white-space: nowrap;
@@ -185,8 +203,8 @@
                 border: none;
                 font-size: 12px;
                 box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-                height: 28px;
-                min-height: 28px;
+                height: var(--gantt-row-height);
+                min-height: var(--gantt-row-height);
             }
             
             .vis-item .vis-item-overflow {
@@ -198,7 +216,7 @@
                 display: flex;
                 align-items: center;
                 height: 100%;
-                line-height: 28px;
+                line-height: var(--gantt-row-height);
             }
 
             /* Professional Colors */
@@ -206,11 +224,11 @@
                 background-color: #3b82f6; /* Default Blue */
             }
             
-            .vis-item.task-blue { background: #3b82f6; }
-            .vis-item.task-teal { background: #14b8a6; }
-            .vis-item.task-indigo { background: #6366f1; }
-            .vis-item.task-amber { background: #f59e0b; }
-            .vis-item.task-rose { background: #f43f5e; }
+            .vis-item.task-pending { background: var(--azul); }
+            .vis-item.task-inprogress { background: var(--amarillo); }
+            .vis-item.task-completed { background: var(--verde); }
+            .vis-item.task-delayed { background: var(--rojo); }
+            .vis-item.task-closed { background: var(--azul-marino); }
 
             /* Avatar/User Initials */
             .task-avatar {
@@ -249,7 +267,7 @@
             
             /* Current Time Marker */
             .vis-current-time {
-                background-color: #ef4444;
+                background-color: #BC8A55;
                 width: 2px;
                 z-index: 100;
             }
@@ -291,10 +309,11 @@
                 height: 16px;
                 border-radius: 4px;
             }
-            .legend-swatch.status-scheduled { background: #0284c7; }
-            .legend-swatch.status-progress { background: #2563eb; }
-            .legend-swatch.status-completed { background: #16a34a; }
-            .legend-swatch.status-delayed { background: #dc2626; }
+            .legend-swatch.status-pending { background: var(--azul); }
+            .legend-swatch.status-inprogress { background: var(--amarillo); }
+            .legend-swatch.status-completed { background: var(--verde); }
+            .legend-swatch.status-delayed { background: var(--rojo); }
+            .legend-swatch.status-closed { background: var(--azul-marino); }
 
             @media (max-width: 900px) {
                 .gantt-legend {
@@ -420,18 +439,23 @@
                 color: #0b1220;
                 background: #e2e8f0;
             }
-            .vis-tooltip.tooltip-scheduled { box-shadow: 0 8px 30px rgba(2,132,199,0.25); border-color: rgba(2,132,199,0.35); }
-            .vis-tooltip.tooltip-progress { box-shadow: 0 8px 30px rgba(37,99,235,0.25); border-color: rgba(37,99,235,0.35); }
+            .vis-tooltip.tooltip-pending { box-shadow: 0 8px 30px rgba(14,165,233,0.25); border-color: rgba(14,165,233,0.35); }
+            .vis-tooltip.tooltip-inprogress { box-shadow: 0 8px 30px rgba(245,158,11,0.25); border-color: rgba(245,158,11,0.35); }
             .vis-tooltip.tooltip-completed { box-shadow: 0 8px 30px rgba(22,163,74,0.25); border-color: rgba(22,163,74,0.35); }
             .vis-tooltip.tooltip-delayed { box-shadow: 0 8px 30px rgba(220,38,38,0.25); border-color: rgba(220,38,38,0.35); }
-            .vis-tooltip.tooltip-scheduled { --accent: rgba(2,132,199,0.35); }
-            .vis-tooltip.tooltip-progress { --accent: rgba(37,99,235,0.35); }
+            .vis-tooltip.tooltip-closed { box-shadow: 0 8px 30px rgba(15,23,42,0.25); border-color: rgba(15,23,42,0.35); }
+            .vis-tooltip.tooltip-pending { --accent: rgba(14,165,233,0.35); }
+            .vis-tooltip.tooltip-inprogress { --accent: rgba(245,158,11,0.35); }
             .vis-tooltip.tooltip-completed { --accent: rgba(22,163,74,0.35); }
             .vis-tooltip.tooltip-delayed { --accent: rgba(220,38,38,0.35); }
+            .vis-tooltip.tooltip-closed { --accent: rgba(15,23,42,0.35); }
             .vis-tooltip.tooltip-scheduled .tooltip-badge { background: #e0f2fe; color: #0284c7; }
-            .vis-tooltip.tooltip-progress .tooltip-badge { background: #dbeafe; color: #2563eb; }
-            .vis-tooltip.tooltip-completed .tooltip-badge { background: #dcfce7; color: #16a34a; }
-            .vis-tooltip.tooltip-delayed .tooltip-badge { background: #fee2e2; color: #dc2626; }
+            .vis-tooltip.tooltip-progress .tooltip-badge { background: var(--azul); color: #fff; }
+            .vis-tooltip.tooltip-completed .tooltip-badge { background: var(--verde); color: #0b1220; }
+            .vis-tooltip.tooltip-delayed .tooltip-badge { background: var(--rojo); color: #fff; }
+            .vis-tooltip.tooltip-pending .tooltip-badge { background: var(--azul); color: #fff; }
+            .vis-tooltip.tooltip-inprogress .tooltip-badge { background: var(--amarillo); color: #0b1220; }
+            .vis-tooltip.tooltip-closed .tooltip-badge { background: var(--azul-marino); color: #fff; }
 
             /* Light variant (invert theme) */
             .vis-tooltip.tooltip-light {
@@ -505,16 +529,19 @@
         
         <div class="gantt-container" style="margin: 0 20px;">
             <div class="gantt-legend" id="ganttLegend">
-                <div class="legend-item" data-status="scheduled"><span class="legend-swatch status-scheduled"></span> Programado</div>
-                <div class="legend-item" data-status="progress"><span class="legend-swatch status-progress"></span> En progreso</div>
+                <div class="legend-item" data-status="pending"><span class="legend-swatch status-pending"></span> Pendiente</div>
+                <div class="legend-item" data-status="inprogress"><span class="legend-swatch status-inprogress"></span> En Progreso</div>
                 <div class="legend-item" data-status="completed"><span class="legend-swatch status-completed"></span> Completado</div>
                 <div class="legend-item" data-status="delayed"><span class="legend-swatch status-delayed"></span> Retrasado</div>
+                <div class="legend-item" data-status="closed"><span class="legend-swatch status-closed"></span> Cerrado</div>
             </div>
             <div class="gantt-header">
                 <div class="gantt-header-cell col-task">Tarea / Actividad</div>
-                <div class="gantt-header-cell col-start">Inicio</div>
-                <div class="gantt-header-cell col-end">Fin</div>
-                <div class="gantt-header-cell col-status">Estado</div>
+                <div class="gantt-header-cell col-place">Lugar</div>
+                <div class="gantt-header-cell col-resp">Responsable</div>
+                <div class="gantt-header-cell col-cost">Costo</div>
+                <div class="gantt-header-cell col-class">Clasificación</div>
+                <div class="gantt-header-cell col-type">Tipo de Actividad</div>
                 <div class="gantt-header-cell col-timeline">Linea de Tiempo</div>
             </div>
             <div id="visualization"></div>

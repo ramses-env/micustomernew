@@ -17,7 +17,7 @@ function $(b) {
     g = document.getElementById("mensajeAdvertencia");
   let m;
   const l = document.getElementById("aceptar");
-  (l && l.addEventListener("click", I),
+  l && l.addEventListener("click", I),
     y.forEach((n) => {
       n.addEventListener("click", (e) => {
         e.preventDefault();
@@ -47,7 +47,7 @@ function $(b) {
           s.classList.add("mostrarModal");
         }
       });
-    }));
+    });
   function B(n) {
     fetch(`/AreaLugar/validate-area/${n}`, {
       method: "GET",
@@ -68,8 +68,8 @@ function $(b) {
           : s.classList.add("mostrarModal");
       })
       .catch((e) => {
-        (console.error("Error al validar la relación del área:", e),
-          c(["Hubo un error al validar la relación. Inténtelo de nuevo."]));
+        console.error("Error al validar la relación del área:", e),
+          c(["Hubo un error al validar la relación. Inténtelo de nuevo."]);
       });
   }
   function x(n) {
@@ -92,8 +92,8 @@ function $(b) {
           : s.classList.add("mostrarModal");
       })
       .catch((e) => {
-        (console.error("Error al validar la relación del área:", e),
-          c(["Hubo un error al validar la relación. Inténtelo de nuevo."]));
+        console.error("Error al validar la relación del área:", e),
+          c(["Hubo un error al validar la relación. Inténtelo de nuevo."]);
       });
   }
   function F(n) {
@@ -116,23 +116,23 @@ function $(b) {
           : s.classList.add("mostrarModal");
       })
       .catch((e) => {
-        (console.error("Error al validar la relación del área:", e),
-          c(["Hubo un error al validar la relación. Inténtelo de nuevo."]));
+        console.error("Error al validar la relación del área:", e),
+          c(["Hubo un error al validar la relación. Inténtelo de nuevo."]);
       });
   }
   p.addEventListener("click", (n) => {
-    (n.preventDefault(),
+    n.preventDefault(),
       s.classList.remove("mostrarModal"),
-      console.log("Modal de confirmación cerrado"));
+      console.log("Modal de confirmación cerrado");
   });
   function C() {
-    (h.classList.add("mostrarModal"),
-      console.log("Modal de advertencia mostrado con errores del formulario."));
+    h.classList.add("mostrarModal"),
+      console.log("Modal de advertencia mostrado con errores del formulario.");
   }
   document
     .getElementById("cerrar_modalmensajeAdvertencia")
     .addEventListener("click", () => {
-      (h.classList.remove("mostrarModal"), j());
+      h.classList.remove("mostrarModal"), j();
     });
   function H() {
     let n = !0,
@@ -145,10 +145,10 @@ function $(b) {
       L = 0;
     return (
       a.forEach((o) => {
-        ((o.name === "idHabitacionHuesped" || o.name === "habitacionLugar") &&
+        (o.name === "idHabitacionHuesped" || o.name === "habitacionLugar") &&
           (T = o.value),
           (o.name === "etiqueta" || o.name === "etiquetaMantenimiento") &&
-            (L = o.value));
+            (L = o.value);
       }),
       w(L, T)
         ? (a.forEach((o) => {
@@ -186,7 +186,7 @@ function $(b) {
                   (!d.checked && M === "hora_programada"))
               )
                 return;
-              ((t = f(M)), e.includes(t) || (e.push(t), (n = !1)));
+              (t = f(M)), e.includes(t) || (e.push(t), (n = !1));
             }
             if (o.name === "descripcionGlitch" || o.name === "solucionGlitch") {
               const t =
@@ -226,21 +226,24 @@ function $(b) {
               o.type === "radio" &&
               (o.name === "prioridadTicket" ||
                 o.name === "prioridadTi" ||
+                o.name === "prioridadMantenimiento" ||
                 (m === "crearTicketMantForm" &&
                   o.name === "tipoMantenimiento")) &&
               !u
             ) {
               const t = r.querySelectorAll(`input[name="${o.name}"]`);
               if (!Array.from(t).some((v) => v.checked)) {
-                let v = f(o.name);
-                (e.push(v), (n = !1));
+                const key =
+                  o.name === "prioridadMantenimiento" ? "prioridadTi" : o.name;
+                let v = f(key);
+                e.push(v), (n = !1);
               }
               u = !0;
             }
           }),
           n ? j() : c(e))
         : (e.push(
-            "Estimado usuario, las habitaciones de la torre Piramide ahora cuentan con telefonos IP, por lo que no es posible asignar una etiqueta de teléfono a una habitación de la torre Piramide desde el modulo de Mantenimiento, por favor dirijase al módulo de Tecnología para realizar esta acción.",
+            "Estimado usuario, las habitaciones de la torre Piramide ahora cuentan con telefonos IP, por lo que no es posible asignar una etiqueta de teléfono a una habitación de la torre Piramide desde el modulo de Mantenimiento, por favor dirijase al módulo de Tecnología para realizar esta acción."
           ),
           (n = !1),
           c(e)),
@@ -248,17 +251,17 @@ function $(b) {
     );
   }
   function c(n) {
-    ((g.innerHTML = n.join("<br>")), C());
+    (g.innerHTML = n.join("<br>")), C();
   }
   function j() {
     g.innerHTML = "";
   }
   function S(n) {
     const e = n;
-    ((document.getElementById("modalOkMensaje").innerText = e),
+    (document.getElementById("modalOkMensaje").innerText = e),
       s.classList.remove("mostrarModal"),
       (A.style.display = "flex"),
-      console.log("Modal de éxito mostrado con mensaje:", e));
+      console.log("Modal de éxito mostrado con mensaje:", e);
   }
   function I() {
     const n = {
@@ -274,7 +277,7 @@ function $(b) {
     if ((q("mensajeAdvertenciaCodigo"), e.length !== 8)) {
       E(
         "mensajeAdvertenciaCodigo",
-        "El código de confirmación debe tener 8 dígitos.",
+        "El código de confirmación debe tener 8 dígitos."
       );
       return;
     }
@@ -283,7 +286,7 @@ function $(b) {
       E("mensajeAdvertenciaCodigo", "El token CSRF no se encontró.");
       return;
     }
-    ((l.disabled = !0),
+    (l.disabled = !0),
       (l.innerText = "Enviando..."),
       fetch("/validar-codigo", {
         method: "POST",
@@ -301,33 +304,35 @@ function $(b) {
               b(u).then((d) => {
                 d.success
                   ? (S(d.message || "MI acción se realizó correctamente."),
-                    (window.location.href = `${window.location.origin}/${n[d.module]}?origin=${d.module}`))
+                    (window.location.href = `${window.location.origin}/${
+                      n[d.module]
+                    }?origin=${d.module}`))
                   : ((l.disabled = !1),
                     R(
                       "mensajeAdvertenciaCodigo",
-                      "Hubo un error al enviar el formulario. Inténtalo de nuevo.",
+                      "Hubo un error al enviar el formulario. Inténtalo de nuevo."
                     ));
               });
           } else
-            ((l.disabled = !1),
+            (l.disabled = !1),
               (l.innerText = "Reintentar"),
               E(
                 "mensajeAdvertenciaCodigo",
-                "El código de confirmación es incorrecto.",
-              ));
+                "El código de confirmación es incorrecto."
+              );
         })
         .catch((a) => {
-          (console.error(
+          console.error(
             "Error en la solicitud de validación del código:",
-            a.message,
+            a.message
           ),
             (l.disabled = !1),
             (l.innerText = "Reintentar"),
             E(
               "mensajeAdvertenciaCodigo",
-              "Hubo un error en la validación del código.",
-            ));
-        }));
+              "Hubo un error en la validación del código."
+            );
+        });
   }
   function E(n, e) {
     const r = document.getElementById(n);
@@ -337,10 +342,10 @@ function $(b) {
     const r = document.getElementById(n),
       a = document.getElementById("codigoConfirmacion"),
       u = document.getElementById("title");
-    ((a.style.display = "none"),
+    (a.style.display = "none"),
       (u.style.display = "none"),
       (l.innerText = "Volver a intentar"),
-      r && ((r.innerHTML = e), (r.style.display = "flex")));
+      r && ((r.innerHTML = e), (r.style.display = "flex"));
   }
   function q(n) {
     const e = document.getElementById(n);

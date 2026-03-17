@@ -205,12 +205,13 @@ function F() {
       }
       if (
         a.type === "radio" &&
-        (a.name === "prioridadTicket" || a.name === "prioridadTi") &&
+        (a.name === "prioridadTicket" || a.name === "prioridadTi" || a.name === "prioridadMantenimiento") &&
         !E
       ) {
         const n = r.querySelectorAll(`input[name="${a.name}"]`);
         if (!Array.from(n).some((m) => m.checked)) {
-          let m = c(a.name);
+          const key = a.name === "prioridadMantenimiento" ? "prioridadTi" : a.name;
+          let m = c(key);
           (e.push(m), (o = !1));
         }
         E = !0;

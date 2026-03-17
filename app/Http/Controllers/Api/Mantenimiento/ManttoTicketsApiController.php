@@ -60,6 +60,7 @@ class ManttoTicketsApiController extends BaseController
       $ticket->clasePrioridad = $mantenimientoController->getClasePrioridad($ticket->prioridadMantenimiento);
       return $ticket;
     });
+    $tickets = TicketFilter::filterByProgrammedWindow($tickets);
     $quantityTickets = TicketFilter::counterStates($tickets, 'estatusMantenimiento');
     // Filtrar los tickets por estado
     $tickets = TicketFilter::byStatus($tickets, $states, 'estatusMantenimiento');    

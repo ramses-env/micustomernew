@@ -321,7 +321,7 @@ const b = (i, e, o, a, t, r) => {
     <div class="form-row hidden-event-programated" id="eventoProgramado">
         <div class="form-group">
             <label for="fecha_programada">Fecha programada</label>
-            <input type="date" name="fecha_programada" id="fecha_programada" class="form-control" value="" required>
+            <input type="date" name="fecha_programada" id="fecha_programada" class="form-control" value="" min="${t}" required>
         </div>
         <div class="form-group">
             <label for="hora_programada">Hora</label>
@@ -336,32 +336,79 @@ const b = (i, e, o, a, t, r) => {
             </select>
         </div>
     </div>
-    <!-- Nuevo grupo de radio buttons para el tipo de mantenimiento -->
+    <!-- Campos solicitados: Costo, Clasificación e Tipo de ACTIVIDAD -->
+    <div id="internoCampos" class="hidden-event-programated">
     <div class="form-row">
         <div class="form-group">
-            <label>Tipo de mantenimiento</label>
-            <label class="ios-checkbox blue">
-                  <input type="checkbox" id="preventivo" value="Preventivo">
-                  <div class="checkbox-wrapper">
-                    <div class="checkbox-bg"></div>
-                    <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
-                      <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
-                    </svg>
-                  </div>
-                  <span>Preventivo</span>
-            </label>
-            <label class="ios-checkbox red">
-                  <input type="checkbox" id="correctivo" value="Correctivo">
-                  <div class="checkbox-wrapper">
-                    <div class="checkbox-bg"></div>
-                    <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
-                      <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
-                    </svg>
-                  </div>
-                  <span>Correctivo</span>
-            </label>
-            <input type="hidden" name="tipoMantenimiento" id="tipoMantenimientoHidden" value="">
+            <label>Clasificación</label>
+            <div class="prioridad left">
+              <label class="ios-checkbox">
+                    <input type="checkbox" id="clasifInterno" value="Interno">
+                    <div class="checkbox-wrapper">
+                      <div class="checkbox-bg"></div>
+                      <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
+                        <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
+                      </svg>
+                    </div>
+                    <span>Interno</span>
+              </label>
+              <label class="ios-checkbox">
+                    <input type="checkbox" id="clasifExterno" value="Externo">
+                    <div class="checkbox-wrapper">
+                      <div class="checkbox-bg"></div>
+                      <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
+                        <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
+                      </svg>
+                    </div>
+                    <span>Externo</span>
+              </label>
+            </div>
+            <input type="hidden" name="clasificacion" id="clasificacionHidden" value="">
         </div>
+        <div class="form-group">
+            <label>Tipo de Actividad</label>
+            <div class="prioridad left">
+              <label class="ios-checkbox">
+                    <input type="radio" id="actividadMantenimiento" name="tipoActividad" value="Mantenimiento">
+                    <div class="checkbox-wrapper">
+                      <div class="checkbox-bg"></div>
+                      <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
+                        <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
+                      </svg>
+                    </div>
+                    <span>Mantenimiento</span>
+              </label>
+              <label class="ios-checkbox">
+                    <input type="radio" id="actividadLimpieza" name="tipoActividad" value="Limpieza">
+                    <div class="checkbox-wrapper">
+                      <div class="checkbox-bg"></div>
+                      <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
+                        <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
+                      </svg>
+                    </div>
+                    <span>Limpieza</span>
+              </label>
+              <label class="ios-checkbox">
+                    <input type="radio" id="actividadAjuste" name="tipoActividad" value="Ajuste">
+                    <div class="checkbox-wrapper">
+                      <div class="checkbox-bg"></div>
+                      <svg fill="none" viewBox="0 0 24 24" class="checkbox-icon">
+                        <path stroke-linejoin="round" stroke-linecap="round" stroke-width="3" stroke="currentColor" d="M4 12L10 18L20 6" class="check-path"></path>
+                      </svg>
+                    </div>
+                    <span>Ajuste</span>
+              </label>
+            </div>
+            <input type="hidden" name="tipoActividadSelected" id="tipoActividadHidden" value="">
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label for="costo_display">Costo (MXN)</label>
+            <input type="text" inputmode="numeric" id="costo_display" class="form-control currency-input" placeholder="$0" autocomplete="off">
+            <input type="hidden" name="costo" id="costo">
+        </div>
+    </div>
     </div>
     <div class="form-group">
         <label for="comentarioMantenimiento">Comentarios</label>
@@ -377,21 +424,129 @@ const b = (i, e, o, a, t, r) => {
     </div>
 </form>
     `),
-      // Eventos para asegurar selección única y setear el valor oculto
+      // Eventos para asegurar selección única en Clasificación y setear el valor oculto
       (function() {
-        const preventivo = a.querySelector("#preventivo");
-        const correctivo = a.querySelector("#correctivo");
-        const hidden = a.querySelector("#tipoMantenimientoHidden");
+        const interno = a.querySelector("#clasifInterno");
+        const externo = a.querySelector("#clasifExterno");
+        const hiddenClas = a.querySelector("#clasificacionHidden");
         const sync = () => {
-          hidden && (hidden.value = preventivo?.checked ? "Preventivo" : correctivo?.checked ? "Correctivo" : "");
+          hiddenClas && (hiddenClas.value = interno?.checked ? "Interno" : externo?.checked ? "Externo" : "");
         };
         const handle = (e) => {
-          if (e.target === preventivo && preventivo.checked) correctivo && (correctivo.checked = false);
-          if (e.target === correctivo && correctivo.checked) preventivo && (preventivo.checked = false);
+          if (e.target === interno && interno.checked) externo && (externo.checked = false);
+          if (e.target === externo && externo.checked) interno && (interno.checked = false);
           sync();
         };
-        preventivo && preventivo.addEventListener("change", handle);
-        correctivo && correctivo.addEventListener("change", handle);
+        interno && interno.addEventListener("change", handle);
+        externo && externo.addEventListener("change", handle);
+      })(),
+      (function() {
+        const radios = a.querySelectorAll('input[name="tipoActividad"]');
+        const hiddenTipo = a.querySelector("#tipoActividadHidden");
+        if (!hiddenTipo) return;
+        const syncTipo = () => {
+          const selected = Array.from(radios || []).find(r => r.checked);
+          hiddenTipo.value = selected ? selected.value : "";
+        };
+        radios && radios.forEach(r => r.addEventListener("change", syncTipo));
+        syncTipo();
+      })(),
+      (function() {
+        const toggle = a.querySelector("#toggleSwitch");
+        const hiddenClas = a.querySelector("#clasificacionHidden");
+        const hiddenTipo = a.querySelector("#tipoActividadHidden");
+        const wrapper = a.querySelector("#internoCampos");
+        const applyRequired = () => {
+          const required = !!(toggle && toggle.checked);
+          if (hiddenClas) {
+            required ? hiddenClas.setAttribute("required", "") : hiddenClas.removeAttribute("required");
+          }
+          if (hiddenTipo) {
+            required ? hiddenTipo.setAttribute("required", "") : hiddenTipo.removeAttribute("required");
+          }
+          if (wrapper) {
+            wrapper.classList.toggle("hidden-event-programated", !required);
+          }
+        };
+        applyRequired();
+        toggle && toggle.addEventListener("change", applyRequired);
+      })(),
+      (function() {
+        const fecha = a.querySelector("#fecha_programada");
+        const form = a.querySelector("#crearTicketMantForm");
+        const toggle = a.querySelector("#toggleSwitch");
+        if (!fecha) return;
+        const todayStr = new Date().toISOString().split("T")[0];
+        fecha.setAttribute("min", todayStr);
+        const validateDate = () => {
+          if (fecha.value && fecha.value < todayStr) {
+            fecha.setCustomValidity("La fecha programada no puede ser anterior a la actual");
+          } else {
+            fecha.setCustomValidity("");
+          }
+        };
+        fecha.addEventListener("change", validateDate);
+        form && form.addEventListener("submit", (ev) => {
+          // Solo valida si el switch está activo (se requiere programación)
+          if (toggle && toggle.checked) {
+            validateDate();
+            if (!fecha.reportValidity()) {
+              ev.preventDefault();
+            }
+          }
+        });
+      })(),
+      (function() {
+        const display = a.querySelector("#costo_display");
+        const hidden = a.querySelector("#costo");
+        const clasHidden = a.querySelector("#clasificacionHidden");
+        const chkExterno = a.querySelector("#clasifExterno");
+        const chkInterno = a.querySelector("#clasifInterno");
+        if (!display || !hidden) return;
+        const parse = (s) => {
+          const c = (s || "").toString().replace(/[^\d]/g, "");
+          return c ? parseInt(c, 10) : 0;
+        };
+        const fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        const formatDisplay = () => { display.value = hidden.value ? fmt.format(Number(hidden.value)) : ""; };
+        const validate = () => {
+          const n = parse(display.value);
+          const isExterno = (clasHidden && clasHidden.value === "Externo") || (chkExterno && chkExterno.checked);
+          if (isExterno && (!n || n <= 0)) {
+            display.setCustomValidity("Para Externo, el costo debe ser mayor a $0");
+          } else {
+            display.setCustomValidity("");
+          }
+        };
+        // Mostrar formateado inicialmente y al enfocar
+        formatDisplay();
+        display.addEventListener("focus", formatDisplay);
+        chkExterno && chkExterno.addEventListener("change", validate);
+        chkInterno && chkInterno.addEventListener("change", validate);
+        display.addEventListener("blur", () => {
+          const n = parse(display.value);
+          hidden.value = n ? String(n) : "";
+          formatDisplay();
+          validate();
+        });
+        // Mientras escribe, aplicar formato con $ y separadores de miles
+        display.addEventListener("input", () => {
+          const n = parse(display.value);
+          hidden.value = n ? String(n) : "";
+          display.value = n ? fmt.format(n) : "";
+          const end = display.value.length;
+          try { display.setSelectionRange(end, end); } catch {}
+          validate();
+        });
+        const form = a.querySelector("#crearTicketMantForm");
+        form && form.addEventListener("submit", (ev) => {
+          const n = parse(display.value);
+          hidden.value = n ? String(n) : "";
+           validate();
+           if (!display.reportValidity()) {
+             ev.preventDefault();
+           }
+        });
       })(),
       a
     );

@@ -231,7 +231,7 @@ const u = (o, e, a, s, t, r) => {
                             </strong>
                         </label>
                         <input type="date" name="salidaHuespedTicket" id="salidaHuespedTicket" class="form-control"
-                            value="">
+                            value="" min="${n}">
                     </div>
                 </div>
 
@@ -327,6 +327,27 @@ const u = (o, e, a, s, t, r) => {
                 </div>
             </form>
     `),
+      (function(){
+        const salida = a.querySelector("#salidaHuespedTicket");
+        const form = a.querySelector("#crearTicketForm");
+        if (!salida || !form) return;
+        const todayStr = new Date().toISOString().split("T")[0];
+        salida.setAttribute("min", todayStr);
+        const validate = () => {
+          if (salida.value && salida.value < todayStr) {
+            salida.setCustomValidity("La fecha de salida no puede ser anterior a la actual");
+          } else {
+            salida.setCustomValidity("");
+          }
+        };
+        salida.addEventListener("change", validate);
+        form.addEventListener("submit", (ev) => {
+          validate();
+          if (!salida.reportValidity()) {
+            ev.preventDefault();
+          }
+        });
+      })(),
       a
     );
   };

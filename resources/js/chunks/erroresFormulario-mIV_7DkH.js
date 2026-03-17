@@ -1,98 +1,108 @@
 const i = {
-  nombreHuespedTicketVacio: "Por favor, ingrese el nombre del huésped.",
-  idHabitacionHuespedVacio: "Por favor, seleccione una habitación.",
-  etiquetaTicketVacio: "Por favor, seleccione una etiqueta.",
-  prioridadTicketVacio: "Por favor, seleccione una prioridad para el ticket.",
   anfitrionTicketVacio: "Por favor, asigne un Anfitrión para el ticket.",
-  nombreObjetoLyfVacio: "Por favor, ingrese el nombre del objeto.",
-  idHLVacio: "Por favor, seleccione un lugar.",
-  nombreAnfitrionLyfVacio:
-    "Por favor, ingrese el nombre del Anfitrión o Huésped.",
-  valorObjetoLyfVacio: "Por favor, seleccione el valor del objeto.",
-  telefonoAnfitrionLyfVacio:
-    "Por favor, ingrese el número de teléfono del Anfitrión que encontró el objeto.",
-  entregadoPorLyfVacio:
-    "Por favor, ingrese el nombre de quien entregó el objeto.",
-  destinatarioLyfVacio: "Por favor, ingrese el nombre del destinatario.",
-  evidenciaLyfVacio: "El archivo es obligatorio.",
-  evidenciaLyfTipoInvalido:
-    "El archivo debe ser de tipo imagen (jpg, jpeg, png) o pdf.",
-  evidenciaLyfTamanoExcedido: "El archivo no debe superar los 2MB.",
-  evidenciaGlitchTipoInvalido:
-    "El archivo del glitch debe ser de tipo imagen (jpg, jpeg, png) o pdf.",
-  evidenciaGlitchTamanoExcedido:
-    "El archivo del glitch no debe superar los 2MB.",
-  evidenciaMantenimientoVacio: "El archivo de mantenimiento es obligatorio.",
-  evidenciaMantenimientoTipoInvalido:
-    "El archivo de mantenimiento debe ser de tipo imagen (jpg, jpeg, png) o pdf.",
-  evidenciaMantenimientoTamanoExcedido:
-    "El archivo de mantenimiento no debe superar los 2MB.",
-  ingresosGlitchVacio:
-    "Por favor, ingrese el monto de los ingresos estimados del huésped.",
-  nombreHuespedVacio: "Por favor, ingrese el nombre del huésped.",
-  habitacionHuespedVacio: "Por favor, seleccione una habitación.",
-  descripcionGlitchVacio: "Por favor, describa el glitch.",
-  descripcionGlitchLargo:
-    "La descripción del glitch no debe exceder los 1000 caracteres.",
-  solucionGlitchVacio: "Por favor, describa la solución del glitch.",
-  solucionGlitchLargo:
-    "La solución del glitch no debe exceder los 1000 caracteres.",
-  etiquetaTiVacio: "Por favor, seleccione una etiqueta.",
-  prioridadTiVacio: "Por favor, seleccione una prioridad para el ticket.",
-  nombreVacio: "Por favor, ingrese el nombre.",
-  apPaternoUsuarioVacio: "Por favor, ingrese el apellido paterno.",
-  userUsuarioVacio: "Por favor, ingrese el nombre de usuario.",
-  contraseñaUsuarioVacio: "Por favor, ingrese la contraseña.",
-  codigoUsuarioVacio: "Por favor, ingrese el código de usuario (8 caracteres).",
-  departamentoGeneralVacio: "Por favor, seleccione un departamento.",
-  rolVacio: "Por favor, seleccione un rol.",
-  cantidadPresupuestoGlitchVacio:
-    "Por favor, ingrese la cantidad de presupuesto.",
-  mesPresupuestoGlitchVacio: "Por favor, seleccione el mes.",
-  nombreAreaVacio: "Por favor, ingrese el nombre del área.",
-  areaVacio: "Por favor, seleccione un área.",
-  nombreHLVacio: "Por favor, ingrese el nombre del lugar.",
-  departamentoTicket_idDepartamentoVacio:
-    "Por favor, seleccione un departamento.",
-  nombreEtiquetaVacio: "Por favor, ingrese el nombre de la etiqueta.",
-  categoriaEtiquetaVacio: "Por favor, seleccione una categoría.",
-  tiempoEtiquetaVacio: "Por favor, seleccione un tiempo.",
-  dependenciaEliminar:
-    "No se puede eliminar el registro porque depende de otro registro.",
-  comentarioTiLargo:
-    "El comentario para TI no debe exceder los 200 caracteres.",
-  comentarioMantenimientoLargo:
-    "El comentario para mantenimiento no debe exceder los 200 caracteres.",
-  descripcionTicketLargo:
-    "La descripción del ticket no debe exceder los 200 caracteres.",
-  nombreObjetoLyfLargo: "Ha excedido el numero de caracteres.",
-  usuarioAsignadoMantenimientoVacio:
-    "Por favor, asigne un Anfitrión para el ticket de Mantenimiento. ",
-  fCompromisoMantenimientoVacio: "Por favor, asigne un fecha compromiso. ",
   anfitrionTiVacio:
     "Por favor, asigne un Anfitrión para el ticket de Tecnología.",
-  habitacionLugarVacio: "Por favor, seleccione un lugar.",
-  etiquetaMantenimientoVacio: "Por favor, seleccione una etiqueta.",
-  comentarioFinalTicketLargo:
-    "El comentario final del ticket no debe exceder los 200 caracteres.",
+  apPaternoUsuarioVacio: "Por favor, ingrese el apellido paterno.",
+  areaVacio: "Por favor, seleccione un área.",
+  cantidadPresupuestoGlitchVacio:
+    "Por favor, ingrese la cantidad de presupuesto.",
+  categoriaEtiquetaVacio: "Por favor, seleccione una categoría.",
+  codigoUsuarioVacio: "Por favor, ingrese el código de usuario (8 caracteres).",
+  comentarioCierreTicketLargo:
+    "El comentario de cierre del ticket no debe exceder los 200 caracteres.",
   comentarioFinalMantenimientoLargo:
     "El comentario final del ticket Mantenimiento no debe exceder los 200 caracteres.",
   comentarioFinalTiLargo:
     "El comentario final del ticket Ti no debe exceder los 200 caracteres.",
-  fecha_programadaVacio: "Por favor, seleccione una fecha programada.",
-  hora_programadaVacio: "Por favor, seleccione una hora programada.",
-  tipoMantenimientoVacio: "Por favor, seleccione un tipo de mantenimiento.",
-  comentarioCierreTicketLargo:
-    "El comentario de cierre del ticket no debe exceder los 200 caracteres.",
+  comentarioFinalTicketLargo:
+    "El comentario final del ticket no debe exceder los 200 caracteres.",
   comentarioLargo:
     "El comentario de seguimiento no debe exceder los 500 caracteres.",
-  evidenciaseguimientoTipoInvalido:
+  comentarioMantenimientoLargo:
+    "El comentario para mantenimiento no debe exceder los 200 caracteres.",
+  comentarioTiLargo:
+    "El comentario para TI no debe exceder los 200 caracteres.",
+  clasificacionVacio: "Por favor, seleccione una clasificación.",
+  contraseñaUsuarioVacio: "Por favor, ingrese la contraseña.",
+  dependenciaEliminar:
+    "No se puede eliminar el registro porque depende de otro registro.",
+  departamentoGeneralVacio: "Por favor, seleccione un departamento.",
+  departamentoTicket_idDepartamentoVacio:
+    "Por favor, seleccione un departamento.",
+  descripcionGlitchLargo:
+    "La descripción del glitch no debe exceder los 1000 caracteres.",
+  descripcionGlitchVacio: "Por favor, describa el glitch.",
+  descripcionTicketLargo:
+    "La descripción del ticket no debe exceder los 200 caracteres.",
+  destinatarioLyfVacio: "Por favor, ingrese el nombre del destinatario.",
+  entregadoPorLyfVacio:
+    "Por favor, ingrese el nombre de quien entregó el objeto.",
+  etiquetaMantenimientoVacio: "Por favor, seleccione una etiqueta.",
+  etiquetaTicketVacio: "Por favor, seleccione una etiqueta.",
+  etiquetaTiVacio: "Por favor, seleccione una etiqueta.",
+  evidenciaGlitchTamanoExcedido:
+    "El archivo del glitch no debe superar los 2MB.",
+  evidenciaGlitchTipoInvalido:
     "El archivo del glitch debe ser de tipo imagen (jpg, jpeg, png) o pdf.",
+  evidenciaLyfTamanoExcedido: "El archivo no debe superar los 2MB.",
+  evidenciaLyfTipoInvalido:
+    "El archivo debe ser de tipo imagen (jpg, jpeg, png) o pdf.",
+  evidenciaLyfVacio: "El archivo es obligatorio.",
+  evidenciaMantenimientoTamanoExcedido:
+    "El archivo de mantenimiento no debe superar los 2MB.",
+  evidenciaMantenimientoTipoInvalido:
+    "El archivo de mantenimiento debe ser de tipo imagen (jpg, jpeg, png) o pdf.",
+  evidenciaMantenimientoVacio: "El archivo de mantenimiento es obligatorio.",
   evidenciaseguimientoTamanoExcedido:
     "El archivo del glitch no debe superar los 2MB.",
+  evidenciaseguimientoTipoInvalido:
+    "El archivo del glitch debe ser de tipo imagen (jpg, jpeg, png) o pdf.",
+  fCompromisoMantenimientoVacio: "Por favor, asigne un fecha compromiso. ",
+  fecha_programadaVacio: "Por favor, seleccione una fecha programada.",
+  habitacionHuespedVacio: "Por favor, seleccione una habitación.",
+  habitacionLugarVacio: "Por favor, seleccione un lugar.",
+  hora_programadaVacio: "Por favor, seleccione una hora programada.",
+  idHabitacionHuespedVacio: "Por favor, seleccione una habitación.",
+  idHLVacio: "Por favor, seleccione un lugar.",
+  ingresosGlitchVacio:
+    "Por favor, ingrese el monto de los ingresos estimados del huésped.",
+  mesPresupuestoGlitchVacio: "Por favor, seleccione el mes.",
+  nombreAnfitrionLyfVacio:
+    "Por favor, ingrese el nombre del Anfitrión o Huésped.",
+  nombreAreaVacio: "Por favor, ingrese el nombre del área.",
+  nombreEtiquetaVacio: "Por favor, ingrese el nombre de la etiqueta.",
+  nombreHLVacio: "Por favor, ingrese el nombre del lugar.",
+  nombreHuespedTicketVacio: "Por favor, ingrese el nombre del huésped.",
+  nombreHuespedVacio: "Por favor, ingrese el nombre del huésped.",
+  nombreObjetoLyfLargo: "Ha excedido el numero de caracteres.",
+  nombreObjetoLyfVacio: "Por favor, ingrese el nombre del objeto.",
+  nombreVacio: "Por favor, ingrese el nombre.",
+  prioridadTiVacio: "Por favor, seleccione una prioridad para el ticket.",
+  prioridadTicketVacio: "Por favor, seleccione una prioridad para el ticket.",
+  rolVacio: "Por favor, seleccione un rol.",
+  solucionGlitchLargo:
+    "La solución del glitch no debe exceder los 1000 caracteres.",
+  solucionGlitchVacio: "Por favor, describa la solución del glitch.",
+  telefonoAnfitrionLyfVacio:
+    "Por favor, ingrese el número de teléfono del Anfitrión que encontró el objeto.",
+  tiempoEtiquetaVacio: "Por favor, seleccione un tiempo.",
+  tipoActividadSelectedVacio: "Por favor, seleccione el tipo de actividad.",
+  tipoMantenimientoVacio: "Por favor, seleccione un tipo de mantenimiento.",
+  userUsuarioVacio: "Por favor, ingrese el nombre de usuario.",
+  usuarioAsignadoMantenimientoVacio:
+    "Por favor, asigne un Anfitrión para el ticket de Mantenimiento. ",
+  valorObjetoLyfVacio: "Por favor, seleccione el valor del objeto.",
 };
 function r(o, e = "vacio") {
-  const a = `${o}${e === "largo" ? "Largo" : e === "tipoInvalido" ? "TipoInvalido" : e === "tamanoExcedido" ? "TamanoExcedido" : "Vacio"}`;
+  const a = `${o}${
+    e === "largo"
+      ? "Largo"
+      : e === "tipoInvalido"
+      ? "TipoInvalido"
+      : e === "tamanoExcedido"
+      ? "TamanoExcedido"
+      : "Vacio"
+  }`;
   return i[a] || `El campo "${o}" es obligatorio.`;
 }
 export { r as o };

@@ -228,6 +228,10 @@ input[disabled] {
   padding: 0 10px;
   background-color: #fff;
 }
+.prioridad.left {
+  justify-content: flex-start;
+  gap: 20px;
+}
 .radio-button {
   display: inline-flex;
   justify-content: center;
@@ -504,7 +508,7 @@ input:checked + .slider:before {
  }
  .ios-checkbox {
    --checkbox-size: 28px;
-   --checkbox-color: #3b82f6;
+   --checkbox-color: var(--azul-marino, #092034);
    --checkbox-bg: #dbeafe;
    --checkbox-border: #93c5fd;
    position: relative;

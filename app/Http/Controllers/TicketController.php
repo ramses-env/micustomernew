@@ -248,6 +248,8 @@ class TicketController extends Controller
                 // Asignar la hora y el minuto programados
                 $dateProgrammed->setTime($validated['hora_programada'], $validated['minuto']);
                 $ticket->fecha_programada = $dateProgrammed->format('Y-m-d H:i:s');
+                // Marcar ticket como Preventivo cuando se programa una fecha/hora
+                $ticket->tipoTicket = 'Preventivo';
             }
             // Guardar el ticket en la base de datos
             $ticket->save();
