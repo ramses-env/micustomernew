@@ -130,6 +130,7 @@ public function seguimientomantenimiento()
         'mm.habitacionLugar_idHL',
         'mm.comentarioMantenimiento',
         'mm.tipo',
+        'mm.costoMXN',
         'a.nombreArea as areaNombre',
         'hl.nombreHL as habitacionLugarNombre',
         'u.nombreUsuario as usuarioNombre',
@@ -142,7 +143,7 @@ public function seguimientomantenimiento()
     ->groupBy(
         'mm.idModuloMantenimiento', 'mm.folioMantenimiento', 'mm.estatusMantenimiento', 'mm.prioridadMantenimiento',
         'mm.fCreacionMantenimiento', 'mm.fCompromisoMantenimiento', 'mm.evidenciaMantenimiento', 'mm.usuarioAsignadoMantenimiento',
-        'mm.usuario_idUsuario', 'mm.etiqueta_idEtiqueta', 'mm.habitacionLugar_idHL', 'mm.comentarioMantenimiento', 'mm.tipo',
+        'mm.usuario_idUsuario', 'mm.etiqueta_idEtiqueta', 'mm.habitacionLugar_idHL', 'mm.comentarioMantenimiento', 'mm.tipo', 'mm.costoMXN',
         'a.idAreas', 'a.nombreArea',
         'hl.idHL', 'hl.nombreHL',
         'u.idUsuario', 'u.nombreUsuario', 'u.apPaternoUsuario', 'u.apMaternoUsuario',

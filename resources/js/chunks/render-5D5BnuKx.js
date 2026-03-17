@@ -316,7 +316,7 @@ const b = (i, e, o, a, t, r) => {
             <input type="checkbox" id="toggleSwitch">
             <span class="slider"></span>
         </label>
-        <label for="toggleSwitch">Programar para después</label>
+        <label for="toggleSwitch">Mantenimiento Preventivo</label>
     </div>
     <div class="form-row hidden-event-programated" id="eventoProgramado">
         <div class="form-group">

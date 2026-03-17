@@ -329,7 +329,8 @@ class MantenimientoController extends Controller
         $ticket->usuario_idUsuario = Auth::id();
         $ticket->habitacionLugar_idHL = $request->input('habitacionLugar');
         $ticket->comentarioMantenimiento = $request->input('comentarioMantenimiento', '');
-        $ticket->tipo = $request->input('tipoMantenimiento', 'Correctivo');
+        // Considerar los tickets internos como Preventivos por defecto
+        $ticket->tipo = $request->input('tipoMantenimiento', 'Preventivo');
         $ticket->save();
 
         // dd( $ticket);

@@ -13,8 +13,9 @@ class PreventivoGanttController extends Controller
 {
     public function index(Request $request)
     {
-        // Obtener preventivos del módulo Tickets
-        $tickets = ModuloTicket::getTickets();
+        $unidadId = session('unidad_id');
+        // Sin filtro por mes: traer todos los preventivos de la unidad
+        $tickets = ModuloTicket::getTickets(['unidadId' => $unidadId]);
 
         // Incluir únicamente tickets Preventivos:
         // Criterio base: tener fecha_programada (típico de preventivos).
@@ -27,7 +28,6 @@ class PreventivoGanttController extends Controller
             return $esProgramado || $esTipoPreventivo;
         });
 
-        // Mapear Tickets -> items
         $itemsTickets = $ticketsPreventivos->map(function ($t) {
             $inicio = !empty($t->fecha_programada)
                 ? Carbon::parse($t->fecha_programada)->copy()->startOfDay()
@@ -52,15 +52,13 @@ class PreventivoGanttController extends Controller
             ];
         })->values();
 
-        // Obtener preventivos del módulo Mantenimiento Interno (si tipo = 'Preventivo' o con fCompromisoMantenimiento)
-        $mantto = ModuloMantenimiento::getTickets();
+        $mantto = ModuloMantenimiento::getTickets(['unidadId' => $unidadId]);
         $manttoPreventivos = collect($mantto)->filter(function ($m) {
             $esTipo = isset($m->tipo) && strcasecmp((string) $m->tipo, 'Preventivo') === 0;
             $tieneCompromiso = !empty($m->fCompromisoMantenimiento);
             return $esTipo || $tieneCompromiso;
         });
 
-        // Mapear Mantenimiento -> items
         $itemsMantto = $manttoPreventivos->map(function ($m) {
             $base = !empty($m->fCompromisoMantenimiento)
                 ? Carbon::parse($m->fCompromisoMantenimiento)
@@ -81,7 +79,7 @@ class PreventivoGanttController extends Controller
                 'lugar' => $m->habitacionLugarNombre ?? '',
                 'clasificacion' => $m->etiquetaNombre ?? null,
                 'tipoActividad' => 'Preventivo',
-                'costo' => null,
+                'costo' => $m->costoMXN ?? null,
             ];
         })->values();
 

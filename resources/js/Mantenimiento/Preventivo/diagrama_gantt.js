@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     inputMes.value = toYM(today);
   }
   let selectedYM = inputMes && inputMes.value ? inputMes.value : toYM(today);
-  let currentUrl = baseUrl || null; // sin filtro por mes
+  let currentUrl = baseUrl || null;
 
   function createGroupRow(t) {
     const tn = t.titulo || "Tarea";
@@ -204,7 +204,6 @@ document.addEventListener("DOMContentLoaded", async function () {
   const options = {
     locale: "es",
     stack: false,
-    // sin ventana por mes para diagnóstico: ajustamos al contenido
     snap: function (date) {
       const d = moment(date);
       return d.startOf("day");
@@ -371,7 +370,6 @@ document.addEventListener("DOMContentLoaded", async function () {
   setTimeout(() => {
     refresh();
   }, 2000);
-  // Desactivar controles de mes por ahora
   inputMes?.setAttribute("disabled", "true");
   btnPrev?.setAttribute("disabled", "true");
   btnNext?.setAttribute("disabled", "true");
