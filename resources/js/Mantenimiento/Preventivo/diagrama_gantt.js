@@ -809,7 +809,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const workbook = new window.ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Cronograma");
 
-    // 1. Determinar el rango de fechas para la línea de tiempo
+    // 1. Rango de fechas para la línea de tiempo (mes completo o min/max de tareas)
     let minDate = null;
     let maxDate = null;
     tickets.forEach((t) => {
@@ -823,14 +823,13 @@ document.addEventListener("DOMContentLoaded", async function () {
       minDate = moment().startOf("month");
       maxDate = moment().endOf("month");
     } else {
-      // Añadir un pequeño margen de días
       minDate.subtract(2, "days");
       maxDate.add(2, "days");
     }
 
     const totalDays = maxDate.diff(minDate, "days") + 1;
 
-    // 2. Definir las columnas base (iguales al Gantt en HTML)
+    // 2. Columnas Base
     const baseColumns = [
       { header: "Tarea / Actividad", key: "titulo", width: 35 },
       { header: "Lugar", key: "lugar", width: 20 },
@@ -840,77 +839,64 @@ document.addEventListener("DOMContentLoaded", async function () {
       { header: "Tipo de Actividad", key: "tipoActividad", width: 20 },
     ];
 
-    // Añadir columnas para cada día de la línea de tiempo
     const timelineColumns = [];
     let currentDate = minDate.clone();
     for (let i = 0; i < totalDays; i++) {
       timelineColumns.push({
-        header: currentDate.format("DD"), // Día del mes
+        header: currentDate.format("DD"), // Día
         key: `day_${i}`,
-        width: 4, // Estrecho para simular celdas de diagrama
+        width: 3.5, // Más angosto para parecerse a un diagrama de Gantt
       });
       currentDate.add(1, "days");
     }
 
     worksheet.columns = [...baseColumns, ...timelineColumns];
 
-    // 3. Configurar cabeceras
-    // Fila 1: Meses (agrupados)
+    // 3. Cabeceras y Meses
     worksheet.insertRow(1, []);
     const monthRow = worksheet.getRow(1);
     let startColIndex = baseColumns.length + 1;
-    let currentMonth = minDate.month();
-    let monthStartCol = startColIndex;
 
     currentDate = minDate.clone();
+    let monthStartCol = startColIndex;
+    let currentMonthStr = currentDate.format("MMMM YYYY");
+
     for (let i = 0; i < totalDays; i++) {
-      if (currentDate.month() !== currentMonth || i === totalDays - 1) {
-        const endCol =
-          i === totalDays - 1 && currentDate.month() === currentMonth
-            ? startColIndex + i
-            : startColIndex + i - 1;
-        if (endCol >= monthStartCol) {
-          const cell = monthRow.getCell(monthStartCol);
-          // Nombre del mes (ej: "Marzo 2026")
-          const monthName = currentDate
-            .clone()
-            .subtract(
-              i === totalDays - 1 && currentDate.month() === currentMonth
-                ? 0
-                : 1,
-              "days",
-            )
-            .format("MMMM YYYY");
-          cell.value = monthName.charAt(0).toUpperCase() + monthName.slice(1);
-          cell.alignment = { horizontal: "center", vertical: "middle" };
-          cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-          cell.fill = {
-            type: "pattern",
-            pattern: "solid",
-            fgColor: { argb: "FF092034" },
-          };
+      let nextDate = currentDate.clone().add(1, "days");
+      let nextMonthStr = nextDate.format("MMMM YYYY");
+
+      if (nextMonthStr !== currentMonthStr || i === totalDays - 1) {
+        const endCol = startColIndex + i;
+        const cell = monthRow.getCell(monthStartCol);
+        cell.value =
+          currentMonthStr.charAt(0).toUpperCase() + currentMonthStr.slice(1);
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FF092034" },
+        };
+
+        if (endCol > monthStartCol) {
           worksheet.mergeCells(1, monthStartCol, 1, endCol);
         }
-        currentMonth = currentDate.month();
-        monthStartCol = startColIndex + i;
+
+        monthStartCol = endCol + 1;
+        currentMonthStr = nextMonthStr;
       }
-      currentDate.add(1, "days");
+      currentDate = nextDate;
     }
 
-    // Estilos para la Fila 2 (Cabeceras de columnas base y Días)
     const headerRow = worksheet.getRow(2);
     headerRow.font = { bold: true, color: { argb: "FFFFFFFF" } };
     headerRow.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF092034" }, // Azul oscuro del header HTML
+      fgColor: { argb: "FF092034" },
     };
     headerRow.alignment = { horizontal: "center", vertical: "middle" };
 
-    // Alinear a la izquierda la primera columna de Tarea
-    headerRow.getCell(1).alignment = { horizontal: "left", vertical: "middle" };
-
-    // Evitar que el mes se sobreescriba en la fila 1 de las columnas base
     worksheet.mergeCells(1, 1, 2, 1);
     monthRow.getCell(1).value = "Tarea / Actividad";
     monthRow.getCell(1).fill = {
@@ -919,7 +905,10 @@ document.addEventListener("DOMContentLoaded", async function () {
       fgColor: { argb: "FF092034" },
     };
     monthRow.getCell(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-    monthRow.getCell(1).alignment = { horizontal: "left", vertical: "middle" };
+    monthRow.getCell(1).alignment = {
+      horizontal: "center",
+      vertical: "middle",
+    };
 
     for (let i = 2; i <= baseColumns.length; i++) {
       worksheet.mergeCells(1, i, 2, i);
@@ -936,7 +925,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       };
     }
 
-    // 4. Agrupar tickets por área
+    // 4. Agrupar tareas
     const areas = {};
     tickets.forEach((t) => {
       const area = t.categoria || t.area || "General";
@@ -944,18 +933,32 @@ document.addEventListener("DOMContentLoaded", async function () {
       areas[area].push(t);
     });
 
-    // 5. Insertar filas
+    // Colores exactos del sistema CSS
+    const COLORS = {
+      pending: "FF36A8D5", // --azul
+      inprogress: "FFECC705", // --amarillo
+      completed: "FFB9D01A", // --verde
+      delayed: "FF9D1D1E", // --rojo
+      closed: "FF092034", // --azul-marino
+      gridBorder: "FFE2E8F0", // gris muy claro para la cuadrícula
+      groupBg: "FFF8FAFC", // fondo gris claro para grupos
+    };
+
+    // 5. Filas
     Object.keys(areas).forEach((areaName) => {
-      // Fila de grupo (Área)
       const groupRow = worksheet.addRow({ titulo: areaName });
       const groupCell = groupRow.getCell(1);
-      groupCell.font = { bold: true, size: 12, color: { argb: "FF1E293B" } };
+      groupCell.font = { bold: true, size: 11, color: { argb: "FF1E293B" } };
       groupCell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FFF8FAFC" }, // Fondo gris muy claro
+        fgColor: { argb: COLORS.groupBg },
       };
-      // Mezclar las celdas de información base para el grupo
+      groupCell.alignment = {
+        horizontal: "left",
+        indent: 1,
+        vertical: "middle",
+      };
       worksheet.mergeCells(
         groupRow.number,
         1,
@@ -964,26 +967,31 @@ document.addEventListener("DOMContentLoaded", async function () {
       );
 
       // Colorear el resto de la fila del grupo
+      let currentDateGroup = minDate.clone();
+      const todayMomentGroup = moment().startOf("day");
       for (
         let i = baseColumns.length + 1;
         i <= baseColumns.length + totalDays;
         i++
       ) {
-        groupRow.getCell(i).fill = {
+        const cell = groupRow.getCell(i);
+        const isTodayDay = currentDateGroup.isSame(todayMomentGroup, "day");
+        cell.fill = {
           type: "pattern",
           pattern: "solid",
-          fgColor: { argb: "FFF8FAFC" },
+          fgColor: { argb: COLORS.groupBg },
         };
-        // Bordes sutiles para la cuadrícula
-        groupRow.getCell(i).border = {
-          left: { style: "thin", color: { argb: "FFE2E8F0" } },
-          right: { style: "thin", color: { argb: "FFE2E8F0" } },
-          bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
-          top: { style: "thin", color: { argb: "FFE2E8F0" } },
+        cell.border = {
+          left: isTodayDay
+            ? { style: "thick", color: { argb: "FFBC8A55" } }
+            : { style: "thin", color: { argb: COLORS.gridBorder } },
+          right: { style: "thin", color: { argb: COLORS.gridBorder } },
+          bottom: { style: "thin", color: { argb: COLORS.gridBorder } },
+          top: { style: "thin", color: { argb: COLORS.gridBorder } },
         };
+        currentDateGroup.add(1, "days");
       }
 
-      // Filas de tareas
       areas[areaName].forEach((ticket) => {
         const tipoActOrig = ticket.tipoActividad || "Preventivo";
         const tipoAct =
@@ -998,7 +1006,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             : "";
 
         const rowData = {
-          titulo: "   " + ticket.titulo, // Indentación
+          titulo: ticket.titulo,
           lugar: ticket.lugar || "Sin lugar",
           responsable: ticket.responsable,
           costo: costoFormatted,
@@ -1007,53 +1015,96 @@ document.addEventListener("DOMContentLoaded", async function () {
         };
 
         const row = worksheet.addRow(rowData);
+        row.height = 20;
 
-        // Estilo de texto de las columnas base
         for (let i = 1; i <= baseColumns.length; i++) {
-          row.getCell(i).font = { color: { argb: "FF334155" } };
-          row.getCell(i).border = {
-            bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+          const cell = row.getCell(i);
+          cell.font = { color: { argb: "FF334155" }, size: 10 };
+          cell.border = {
+            bottom: { style: "thin", color: { argb: COLORS.gridBorder } },
           };
-          if (i > 1) row.getCell(i).alignment = { horizontal: "center" };
+          if (i === 1) {
+            cell.alignment = {
+              horizontal: "left",
+              indent: 2,
+              vertical: "middle",
+            };
+            cell.font = { bold: true, color: { argb: "FF1E293B" }, size: 10 };
+          } else {
+            cell.alignment = { horizontal: "center", vertical: "middle" };
+          }
         }
-        // Negrita para la tarea
-        row.getCell(1).font = { bold: true, color: { argb: "FF1E293B" } };
 
-        // Color del estado
-        let argbBg = "FF0EA5E9"; // default (pending)
+        let argbBg = COLORS.pending;
         const e = (ticket.estado || "").toLowerCase();
-        if (e.includes("complet"))
-          argbBg = "FF16A34A"; // verde
-        else if (e.includes("retras"))
-          argbBg = "FFDC2626"; // rojo
-        else if (e.includes("progreso"))
-          argbBg = "FFEAB308"; // amarillo/ambar
-        else if (e.includes("cerrad"))
-          argbBg = "FF0F172A"; // azul marino oscuro
-        else if (e.includes("pend")) argbBg = "FF3B82F6"; // azul default
+        if (
+          e.includes("complet") ||
+          e.includes("finaliz") ||
+          e.includes("resuelt")
+        )
+          argbBg = COLORS.completed;
+        else if (
+          e.includes("retras") ||
+          e.includes("vencid") ||
+          e.includes("atras")
+        )
+          argbBg = COLORS.delayed;
+        else if (
+          e.includes("progreso") ||
+          e.includes("proces") ||
+          e.includes("atendi")
+        )
+          argbBg = COLORS.inprogress;
+        else if (e.includes("cerrad")) argbBg = COLORS.closed;
+        else if (
+          e.includes("pend") ||
+          e.includes("program") ||
+          e.includes("asign") ||
+          e.includes("nuevo")
+        )
+          argbBg = COLORS.pending;
 
-        // Llenar celdas de la línea de tiempo
         const tStart = moment(ticket.inicio).startOf("day");
         const tEnd = moment(ticket.fin).startOf("day");
+        const todayMoment = moment().startOf("day");
 
         currentDate = minDate.clone();
         for (let i = 0; i < totalDays; i++) {
           const cellCol = baseColumns.length + 1 + i;
           const cell = row.getCell(cellCol);
 
-          // Bordes sutiles para la cuadrícula
-          cell.border = {
-            left: { style: "thin", color: { argb: "FFE2E8F0" } },
-            right: { style: "thin", color: { argb: "FFE2E8F0" } },
-            bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
-            top: { style: "thin", color: { argb: "FFE2E8F0" } },
-          };
+          const isTaskDay = currentDate.isBetween(tStart, tEnd, null, "[]");
+          const isFirstDay = isTaskDay && currentDate.isSame(tStart, "day");
+          const isLastDay = isTaskDay && currentDate.isSame(tEnd, "day");
+          const isTodayDay = currentDate.isSame(todayMoment, "day");
 
-          if (currentDate.isBetween(tStart, tEnd, null, "[]")) {
+          if (isTaskDay) {
             cell.fill = {
               type: "pattern",
               pattern: "solid",
               fgColor: { argb: argbBg },
+            };
+            // Bordes para crear el efecto de una barra continua (vis-item)
+            cell.border = {
+              top: { style: "thin", color: { argb: argbBg } },
+              bottom: { style: "thin", color: { argb: argbBg } },
+              left: isFirstDay
+                ? { style: "thin", color: { argb: argbBg } }
+                : isTodayDay
+                  ? { style: "thick", color: { argb: "FFBC8A55" } }
+                  : undefined,
+              right: isLastDay
+                ? { style: "thin", color: { argb: argbBg } }
+                : undefined,
+            };
+          } else {
+            cell.border = {
+              left: isTodayDay
+                ? { style: "thick", color: { argb: "FFBC8A55" } }
+                : { style: "thin", color: { argb: COLORS.gridBorder } },
+              right: { style: "thin", color: { argb: COLORS.gridBorder } },
+              bottom: { style: "thin", color: { argb: COLORS.gridBorder } },
+              top: { style: "thin", color: { argb: COLORS.gridBorder } },
             };
           }
           currentDate.add(1, "days");
@@ -1061,7 +1112,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       });
     });
 
-    // 6. Leyenda (opcional, al final)
+    // 6. Leyenda
     worksheet.addRow([]);
     const legendRow = worksheet.addRow(["Leyenda:"]);
     legendRow.getCell(1).font = { bold: true };
@@ -1074,33 +1125,29 @@ document.addEventListener("DOMContentLoaded", async function () {
       "Cerrado",
     ]);
     const colorRow = worksheet.addRow([""]);
-    colorRow.getCell(2).fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF3B82F6" },
-    };
-    colorRow.getCell(3).fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FFEAB308" },
-    };
-    colorRow.getCell(4).fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF16A34A" },
-    };
-    colorRow.getCell(5).fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FFDC2626" },
-    };
-    colorRow.getCell(6).fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF0F172A" },
-    };
 
-    // Descargar
+    const statusColors = [
+      COLORS.pending,
+      COLORS.inprogress,
+      COLORS.completed,
+      COLORS.delayed,
+      COLORS.closed,
+    ];
+    for (let i = 0; i < 5; i++) {
+      const cell = colorRow.getCell(i + 2);
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: statusColors[i] },
+      };
+      cell.border = {
+        top: { style: "thin", color: { argb: "FF000000" } },
+        bottom: { style: "thin", color: { argb: "FF000000" } },
+        left: { style: "thin", color: { argb: "FF000000" } },
+        right: { style: "thin", color: { argb: "FF000000" } },
+      };
+    }
+
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

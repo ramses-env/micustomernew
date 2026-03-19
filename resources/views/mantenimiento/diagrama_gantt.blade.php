@@ -604,7 +604,7 @@
                 background-color: #ffffff;
                 border: 1px solid #cbd5e1;
                 border-radius: 6px;
-                height: 42px; /* Aumentado para dar espacio a la fuente más grande */
+                height: 52px; /* Un poco más grande */
                 display: flex;
                 align-items: center;
                 transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -621,10 +621,10 @@
             }
             .select2-container--default .select2-selection--single .select2-selection__rendered {
                 color: #334155;
-                font-size: 1.25rem; /* Aumentado a 1.25rem */
+                font-size: 1.35rem; /* Un poco más grande (de 1.25rem a 1.35rem) */
                 font-weight: 500;
-                padding-left: 12px;
-                padding-right: 30px;
+                padding-left: 14px;
+                padding-right: 36px;
                 line-height: normal;
                 width: 100%;
             }
@@ -632,15 +632,15 @@
                 color: #64748b;
             }
             .select2-container--default .select2-selection--single .select2-selection__arrow {
-                height: 40px;
-                right: 8px;
+                height: 50px; /* Ajustado */
+                right: 10px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
             }
             .select2-container--default .select2-selection--single .select2-selection__arrow b {
                 border-color: #64748b transparent transparent transparent;
-                border-width: 6px 5px 0 5px; /* Flecha ligeramente más grande */
+                border-width: 6px 5px 0 5px; 
                 margin-top: 0;
                 position: relative;
                 top: auto;
@@ -648,7 +648,7 @@
             }
             .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
                 border-color: transparent transparent #64748b transparent;
-                border-width: 0 5px 6px 5px; /* Flecha ligeramente más grande */
+                border-width: 0 5px 6px 5px; 
             }
             .select2-dropdown {
                 border: 1px solid #e2e8f0;
@@ -662,8 +662,8 @@
             .select2-search--dropdown .select2-search__field {
                 border: 1px solid #cbd5e1;
                 border-radius: 4px;
-                padding: 8px 12px;
-                font-size: 1.2rem; /* Aumentado a 1.2rem */
+                padding: 10px 14px;
+                font-size: 1.3rem; /* Un poco más grande (de 1.2rem a 1.3rem) */
                 outline: none;
                 transition: border-color 0.2s;
             }
@@ -671,8 +671,8 @@
                 border-color: #3b82f6;
             }
             .select2-container--default .select2-results__option {
-                padding: 10px 14px; /* Más padding para la fuente grande */
-                font-size: 1.2rem; /* Aumentado a 1.2rem */
+                padding: 12px 16px; 
+                font-size: 1.3rem; /* Un poco más grande (de 1.2rem a 1.3rem) */
                 color: #334155;
                 transition: background-color 0.15s ease;
             }
@@ -686,11 +686,11 @@
                 font-weight: 600;
             }
             .select2-container--default .select2-selection--single .select2-selection__clear {
-                height: 40px;
-                line-height: 40px;
-                margin-right: 28px;
+                height: 50px; /* Ajustado */
+                line-height: 50px; /* Ajustado */
+                margin-right: 32px;
                 color: #94a3b8;
-                font-size: 1.4rem; /* Botón de limpiar más grande */
+                font-size: 1.6rem; /* Un poco más grande */
                 font-weight: normal;
                 display: flex;
                 align-items: center;
@@ -699,12 +699,22 @@
                 color: #ef4444;
             }
 
-            /* Removido el estilo que forzaba los botones a 38px para dejarlos en su tamaño original */
+            /* Unificación de estilos para los botones de control (Manteniendo su tamaño original) */
+            .header-section .controls .btn-action, 
+            .header-section .controls #filtroMes {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-sizing: border-box;
+                border-radius: 6px !important;
+                transition: all 0.2s ease;
+            }
             .header-section .controls .btn-action:hover,
             .header-section .controls #filtroMes:hover {
                 border-color: #94a3b8 !important;
                 background-color: #f8fafc !important;
             }
+
 
 
         </style>
@@ -720,9 +730,9 @@
             </a>
         </div>
         
-        <div class="header-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 0 20px;">
-            <h2 class="titulo-estadisticas" style="margin: 0; text-align: center; flex: 1;">Mantenimiento Preventivo</h2>
-            <div class="controls" style="display:flex; gap:8px; align-items:center;">
+        <div class="header-section" style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; padding: 0 20px;">
+            <h2 class="titulo-estadisticas" style="margin: 0 0 25px 0; text-align: center; width: 100%;">Mantenimiento Preventivo</h2>
+            <div class="controls" style="display:flex; gap:8px; align-items:center; justify-content: flex-end; width: 100%; flex-wrap: wrap;">
                 <div style="min-width: 150px;">
                     <select id="filtroArea" class="form-control" style="width: 100%;">
                         <option value="">Área asociada</option>
