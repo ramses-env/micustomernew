@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   function toggleBtnLimpiarFiltros() {
     if (btnLimpiarFiltros) {
-      if (selectedAreaName || selectedLugarName) {
+      if (selectedAreaName || selectedLugarName || searchTerm) {
         btnLimpiarFiltros.style.display = "inline-block";
       } else {
         btnLimpiarFiltros.style.display = "none";
@@ -60,8 +60,36 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
       selectedAreaName = "";
       selectedLugarName = "";
+      searchTerm = "";
+      const searchInput = document.querySelector(".gantt-search-input");
+      if (searchInput) searchInput.value = "";
       toggleBtnLimpiarFiltros();
       refreshLocalFilter();
+    });
+  }
+
+  // Buscador por palabras
+  const searchForm = document.querySelector(".gantt-search-form");
+  const searchInput = document.querySelector(".gantt-search-input");
+  
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      searchTerm = e.target.value.trim();
+      toggleBtnLimpiarFiltros();
+      refreshLocalFilter();
+    });
+  }
+  
+  if (searchForm) {
+    searchForm.addEventListener("reset", () => {
+      setTimeout(() => {
+        searchTerm = "";
+        toggleBtnLimpiarFiltros();
+        refreshLocalFilter();
+      }, 10);
+    });
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
     });
   }
 
@@ -147,10 +175,14 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   function highlightText(text, term) {
     if (!term) return text;
-    // Removemos posibles tags html del texto base antes de buscar
     const safeText = String(text).replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`(${escapedTerm})`, 'gi');
+    const terms = term.trim().split(/\s+/).filter(Boolean);
+    if (terms.length === 0) return safeText;
+    
+    // Crear un regex que coincida con cualquiera de las palabras
+    const escapedTerms = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+    
     return safeText.replace(regex, '<mark style="background-color: #fef08a; padding: 0 2px; border-radius: 2px; color: #1e293b; font-weight: bold;">$1</mark>');
   }
 
@@ -263,13 +295,27 @@ document.addEventListener("DOMContentLoaded", async function () {
     return ticketList.filter((t) => {
       let matchArea = true;
       let matchLugar = true;
+      let matchSearch = true;
+
       if (selectedAreaName) {
         matchArea = t.categoria === selectedAreaName;
       }
       if (selectedLugarName) {
         matchLugar = t.lugar === selectedLugarName;
       }
-      return matchArea && matchLugar;
+      if (searchTerm) {
+        const terms = searchTerm.toLowerCase().split(/\s+/).filter(Boolean);
+        const searchIn = [
+          t.titulo,
+          t.lugar,
+          t.responsable,
+          t.clasificacion || t.categoria,
+          t.tipoActividad || "Preventivo"
+        ].map(s => (s || "").toLowerCase()).join(" ");
+        matchSearch = terms.every(term => searchIn.includes(term));
+      }
+
+      return matchArea && matchLugar && matchSearch;
     });
   }
 
