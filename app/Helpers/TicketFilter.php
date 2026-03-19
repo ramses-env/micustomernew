@@ -216,13 +216,21 @@ class TicketFilter
 
     private static function shouldShowByProgrammedWindow($ticket, $today)
     {
-        if (isset($ticket->tipo) && mb_strtolower($ticket->tipo) === 'preventivo' && !empty($ticket->fecha_programada)) {
-            $programmed = new DateTime($ticket->fecha_programada);
+        $programmedDateStr = null;
+
+        if (!empty($ticket->fecha_programada)) {
+            $programmedDateStr = $ticket->fecha_programada;
+        } elseif (!empty($ticket->fCompromisoMantenimiento)) {
+            $programmedDateStr = $ticket->fCompromisoMantenimiento;
+        }
+
+        if (isset($ticket->tipo) && mb_strtolower($ticket->tipo) === 'preventivo' && $programmedDateStr) {
+            $programmed = new DateTime($programmedDateStr);
             $threshold = (clone $programmed)->modify('-24 hours');
             return $today >= $threshold;
         }
-        if (isset($ticket->tipoTicket) && mb_strtolower($ticket->tipoTicket) === 'preventivo' && !empty($ticket->fecha_programada)) {
-            $programmed = new DateTime($ticket->fecha_programada);
+        if (isset($ticket->tipoTicket) && mb_strtolower($ticket->tipoTicket) === 'preventivo' && $programmedDateStr) {
+            $programmed = new DateTime($programmedDateStr);
             $threshold = (clone $programmed)->modify('-24 hours');
             return $today >= $threshold;
         }

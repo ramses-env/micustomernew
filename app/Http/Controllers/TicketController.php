@@ -43,8 +43,12 @@ class TicketController extends Controller
 
         // Obtener los tickets filtrados usando la función modular
         $tickets = $this->obtenerTickets($fechaInicio, $fechaFin, $unidadId, $searchTerm, null, $isRangeActive);
+        
+        $tickets = TicketFilter::filterByProgrammedWindow($tickets);
+        $collection = collect($tickets);
+
         // Añadir la clase de prioridad a cada ticket
-        $tickets = $tickets->map(function ($ticket) {
+        $tickets = $collection->map(function ($ticket) {
             $ticket->clasePrioridad = $this->getClasePrioridad($ticket->prioridadTicket);
             return $ticket;
         });

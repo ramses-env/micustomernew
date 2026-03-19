@@ -48,9 +48,12 @@ class MantenimientoController extends Controller
 
         // Obtener los tickets de mantenimiento filtrados usando la función modular
         $mantenimientos = $this->obtenerTicketsMantenimiento($fechaInicio, $fechaFin, $unidadId, $searchTerm);
+        
+        $mantenimientos = \App\Helpers\TicketFilter::filterByProgrammedWindow($mantenimientos);
+        $collection = collect($mantenimientos);
 
         // Añadir la clase de prioridad a cada ticket
-        $mantenimientos = $mantenimientos->map(function ($mantenimiento) {
+        $mantenimientos = $collection->map(function ($mantenimiento) {
             $mantenimiento->clasePrioridad = $this->getClasePrioridad($mantenimiento->prioridadMantenimiento);
             return $mantenimiento;
         });

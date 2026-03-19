@@ -604,7 +604,7 @@
                 background-color: #ffffff;
                 border: 1px solid #cbd5e1;
                 border-radius: 6px;
-                height: 52px; /* Un poco más grande */
+                height: 37px; /* Un poco más grande */
                 display: flex;
                 align-items: center;
                 transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -632,8 +632,10 @@
                 color: #64748b;
             }
             .select2-container--default .select2-selection--single .select2-selection__arrow {
-                height: 50px; /* Ajustado */
-                right: 10px;
+                height: 100%; 
+                position: absolute;
+                top: 0;
+                right: 5px;
                 display: flex;
                 align-items: center;
                 justify-content: center;

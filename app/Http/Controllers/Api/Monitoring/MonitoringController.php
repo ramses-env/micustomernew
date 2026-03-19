@@ -54,7 +54,9 @@ class MonitoringController extends BaseController
       return $this->sendError('No se encontraron tickets.');
     }
 
-    $filter = new FilterTicket($tickets(), $origin);
+    $filteredByWindow = \App\Helpers\TicketFilter::filterByProgrammedWindow($tickets());
+
+    $filter = new FilterTicket(collect($filteredByWindow), $origin);
 
     if ($origin === 'tickets') {
       $filter->excludeDepartments(['Mantenimiento', 'Tecnología']);

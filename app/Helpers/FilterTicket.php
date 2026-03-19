@@ -30,7 +30,7 @@ class FilterTicket
         'estatus' => 'estatusMantenimiento',
         'idOwnerUser' => 'usuario_idUsuario',
         'idResponsibleUser' => 'usuarioAsignadoMantenimiento',
-        'fechaProgramada' => null,
+        'fechaProgramada' => 'fCompromisoMantenimiento',
       ],
       'tecnologiaInterno' => [
         'fechaCreacion' => 'fCreacionTi',

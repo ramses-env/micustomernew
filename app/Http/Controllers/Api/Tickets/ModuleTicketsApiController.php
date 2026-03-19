@@ -35,6 +35,7 @@ class ModuleTicketsApiController extends BaseController
             'searchTerm' => $searchTerm,
         ];
         $tickets = ModuloTicket::getTickets($filters);
+        $tickets = TicketFilter::filterByProgrammedWindow($tickets);
         $tickets = TicketFilter::filterTickets($tickets, $isRangeActive, $fechaInicio, $fechaFin);
         $collection = collect($tickets);
         $ticketController = new TicketController();
@@ -73,6 +74,7 @@ class ModuleTicketsApiController extends BaseController
             'departamento' => 'mantenimiento'
         ];
         $tickets = ModuloTicket::getTickets($filters);
+        $tickets = TicketFilter::filterByProgrammedWindow($tickets);
         $tickets = TicketFilter::filterTickets($tickets, $isRangeActive, $fechaInicio, $fechaFin);
         $collection = collect($tickets);
         $ticketController = new TicketController();
