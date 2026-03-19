@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const tipoAct =
       tipoActOrig.charAt(0).toUpperCase() + tipoActOrig.slice(1).toLowerCase();
     return `
-      <div class="gantt-group-row">
+      <div class="gantt-group-row vis-group-task-content">
         <div class="gantt-cell col-task task-name" title="${tn}">${tn}</div>
         <div class="gantt-cell col-place" title="${lugar}">${lugar}</div>
         <div class="gantt-cell col-resp" title="${resp}">${resp}</div>
@@ -163,10 +163,45 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
   // no-op, labels removidos
 
-  const groupsData = tickets.map((t) => ({
-    id: t.id,
-    content: createGroupRow(t),
-  }));
+  function buildGroupsData(tickets) {
+    const groupsArray = [];
+    const areas = {};
+
+    tickets.forEach((t) => {
+      // AGRUPAR POR ÁREA ASOCIADA
+      const area = t.categoria || t.area || "General";
+      if (!areas[area]) {
+        areas[area] = [];
+      }
+      areas[area].push(t);
+    });
+
+    let orderIndex = 0;
+    Object.keys(areas).forEach((area) => {
+      // Usar un ID seguro y determinista para el área para mantener estado al refrescar
+      const areaId = `area-${area.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase()}`;
+
+      groupsArray.push({
+        id: areaId,
+        content: `<div class="gantt-area-group"><span class="area-title">${area}</span></div>`,
+        value: orderIndex++,
+        className: "vis-group-area", // Añadimos clase para darle estilo a la fila completa del grupo
+      });
+
+      areas[area].forEach((t) => {
+        groupsArray.push({
+          id: t.id,
+          content: createGroupRow(t),
+          value: orderIndex++,
+          className: "vis-group-task", // Añadimos clase a las tareas
+        });
+      });
+    });
+
+    return groupsArray;
+  }
+
+  const groupsData = buildGroupsData(tickets);
   const groups = new DataSet(groupsData);
 
   // 2. Define Items (Tickets -> Items)
@@ -207,10 +242,12 @@ document.addEventListener("DOMContentLoaded", async function () {
               t.prioridad
             }</span></div>
         `;
+    // Regresamos el contenido vacío (sin título dentro) como estaba originalmente,
+    // porque al ponerlo rompía el diseño limpio de las barras de colores.
     return {
       id: t.id,
       group: t.id,
-      content,
+      content: "",
       start: t.inicio,
       end: t.fin,
       className: cls,
@@ -220,10 +257,23 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
   const items = new DataSet(itemsData);
 
+  // Sincronizar altura de grupos con CSS variable
+  const rootStyles = getComputedStyle(document.documentElement);
+  const ganttContainerEl = document.querySelector(".gantt-container");
+  let rowHeight = 46;
+  if (ganttContainerEl) {
+    const computedRowHeight =
+      getComputedStyle(ganttContainerEl).getPropertyValue("--gantt-row-height");
+    if (computedRowHeight) {
+      rowHeight = parseInt(computedRowHeight) || 46;
+    }
+  }
+
   // 3. Configuration Options
   const options = {
     locale: "es",
     stack: false,
+    groupOrder: "value",
     snap: function (date) {
       const d = moment(date);
       return d.startOf("day");
@@ -244,7 +294,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     showCurrentTime: true,
     margin: { item: 5 },
     groupHeightMode: "fixed",
-    groupHeight: 10,
+    groupHeight: rowHeight,
 
     // Key setting for the "Table" look: ensure groups don't have default styles interfering
     groupTemplate: function (group) {
@@ -342,12 +392,21 @@ document.addEventListener("DOMContentLoaded", async function () {
         costo: t.costo ?? null,
       };
     });
-    const groupsDataN = tickets.map((t) => ({
-      id: t.id,
-      content: createGroupRow(t),
-    }));
-    groups.clear();
-    groups.add(groupsDataN);
+
+    // Obtener los datos nuevos
+    const groupsDataN = buildGroupsData(tickets);
+
+    // Actualizar grupos solo si es necesario (update en lugar de clear+add evita parpadeos)
+    groups.update(groupsDataN);
+    // Eliminar grupos que ya no existen
+    const newGroupIds = groupsDataN.map((g) => g.id);
+    const groupsToRemove = groups
+      .getIds()
+      .filter((id) => !newGroupIds.includes(id));
+    if (groupsToRemove.length > 0) {
+      groups.remove(groupsToRemove);
+    }
+
     const itemsDataN = tickets.map((t) => {
       const { color, estado } = estadoAClase(t.estado);
       const cls = `${color} ${estado}`;
@@ -383,7 +442,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       return {
         id: t.id,
         group: t.id,
-        content,
+        content: "",
         start: t.inicio,
         end: t.fin,
         className: cls,
@@ -391,10 +450,19 @@ document.addEventListener("DOMContentLoaded", async function () {
         title: titleHtml,
       };
     });
-    items.clear();
-    items.add(itemsDataN);
+    // Actualizar items en lugar de recrear todos para evitar parpadeos visuales
+    items.update(itemsDataN);
+    const newItemIds = itemsDataN.map((i) => i.id);
+    const itemsToRemove = items
+      .getIds()
+      .filter((id) => !newItemIds.includes(id));
+    if (itemsToRemove.length > 0) {
+      items.remove(itemsToRemove);
+    }
+
     setEmptyState(tickets.length === 0);
-    timeline.fit();
+    // Solo ajustar el fit en el refresh inicial si se necesita, si lo hacemos cada 15s causa parpadeo/movimiento indeseado.
+    // timeline.fit();
   }
 
   document.getElementById("btnRefresh")?.addEventListener("click", async () => {

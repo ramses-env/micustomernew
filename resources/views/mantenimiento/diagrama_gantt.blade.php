@@ -17,7 +17,7 @@
                 --gantt-col-width: 130px;
                 --gantt-col-count: 6;
                 /* Ajustar altura de fila para que se ajuste mejor al contenido */
-                --gantt-row-height: 37px;
+                --gantt-row-height: 46px;
                 /* Anchos específicos por columna (manteniendo el total: 780px) */
                 --col-task: 190px;
                 --col-place: 110px;
@@ -67,15 +67,15 @@
                 display: flex;
                 background-color: #092034;
                 border-bottom: 1px solid #e2e8f0;
-                font-weight: 600;
+                font-weight: 700;
                 color: #ffffff;
-                font-size: 1rem;
-                height: 48px;
+                font-size: 1.05rem;
+                height: 52px;
                 align-items: center;
             }
             
             .gantt-header-cell {
-                padding: 0 8px;
+                padding: 0 10px;
                 border-right: 1px solid rgba(255,255,255,0.12);
                 display: flex;
                 align-items: center;
@@ -86,7 +86,7 @@
             .gantt-header-cell:not(.col-timeline) { width: var(--gantt-col-width); flex-shrink: 0; }
             .col-timeline { flex-grow: 1; justify-content: center; border-right: none; }
             /* Column specific widths (override) */
-            .gantt-header-cell.col-task { width: var(--col-task); justify-content: flex-start; }
+            .gantt-header-cell.col-task { width: var(--col-task); justify-content: flex-start; padding-left: 20px; }
             .gantt-header-cell.col-place { width: var(--col-place); }
             .gantt-header-cell.col-resp { width: var(--col-resp); }
             .gantt-header-cell.col-cost { width: var(--col-cost); }
@@ -120,17 +120,19 @@
 
             .vis-label {
                 padding: 0 !important;
-                border-bottom: 1px solid #f1f5f9;
-             /*   height: var(--gantt-row-height) !important;*/
+                border-bottom: none;
+                height: var(--gantt-row-height) !important;
                 box-sizing: border-box;
             }
-
+ /* Altura Linea de Tiempo (celdas)*/
+ 
             .vis-label .vis-inner {
                 padding: 0 !important;
                 display: block;
                 width: 100%;
-                height: 100%;
+                height: 102%;
             }
+            
             /* Fallback: si el contenido del label viene como divs simples, formatear en columnas */
             .vis-label .vis-inner > div {
                 display: flex;
@@ -142,21 +144,25 @@
             .vis-label .vis-inner > div > div {
                 width: var(--gantt-col-width);
                 flex-shrink: 0;
-                padding: 8px 10px;
-                border-right: 1px solid #f1f5f9;
+                padding: 12px 15px;
+                border-right: 1px solid #e2e8f0;
                 text-align: center;
                 color: #334155;
-                font-size: 1.05rem;
-                height: 100%;
+                font-size: 0.95rem;
+                height: var(--gantt-row-height);
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 box-sizing: border-box;
+                border-bottom: 1px solid #e2e8f0;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
             }
             .vis-label .vis-inner > div > div:nth-child(1) {
                 width: var(--col-task);
                 flex-shrink: 0;
-                border-right: 1px solid #f1f5f9;
+                border-right: 1px solid #e2e8f0;
                 overflow: hidden;
                 white-space: nowrap;
                 text-overflow: ellipsis;
@@ -169,50 +175,96 @@
             .vis-label .vis-inner > div > div:nth-child(3) {
                 width: var(--col-resp);
                 flex-shrink: 0;
-                border-right: 1px solid #f1f5f9;
+                border-right: 1px solid #e2e8f0;
             }
             .vis-label .vis-inner > div > div:nth-child(4) {
                 width: var(--col-cost);
                 flex-shrink: 0;
-                border-right: 1px solid #f1f5f9;
+                border-right: 1px solid #e2e8f0;
             }
             .vis-label .vis-inner > div > div:nth-child(5) {
                 width: var(--col-class);
                 flex-shrink: 0;
-                border-right: 1px solid #f1f5f9;
+                border-right: 1px solid #e2e8f0;
             }
             .vis-label .vis-inner > div > div:nth-child(6) {
                 width: var(--col-type);
                 flex-shrink: 0;
-                border-right: 1px solid #f1f5f9;
+                border-right: none;
+            }
+
+            .vis-label .vis-inner > div.gantt-area-group {
+                display: flex;
+                align-items: center;
+                height: var(--gantt-row-height);
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: #1e293b;
+                background-color: #ffffff;
+                padding-left: 20px;
+                border-right: 1px solid #e2e8f0;
+                width: 100%;
+                box-sizing: border-box;
+                border-bottom: 1px solid #e2e8f0;
+                border-top: 1px solid #e2e8f0;
+            }
+            
+            .vis-group-area {
+                background-color: #ffffff !important;
+                border-bottom: none;
+            }
+            
+            .vis-group-task {
+                background-color: #ffffff;
+            }
+            
+            .gantt-area-group .area-title {
+                display: inline-block;
+                padding: 12px 0;
             }
 
             /* Group Row Content */
             .gantt-group-row {
                 display: flex;
                 align-items: center;
-                height: 100%;
-                font-size: 0.85rem;
+                height: var(--gantt-row-height);
+                font-size: 0.95rem;
                 color: #334155;
+            }
+            
+            .vis-group-task-content {
+                background-color: transparent;
             }
 
             .gantt-cell {
-                padding: 8px 10px;
-                height: 100%;
+                padding: 15px 15px;
+                height: var(--gantt-row-height);
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-right: 1px solid #f1f5f9;
+                border-right: 1px solid #e2e8f0;
                 overflow: hidden;
                 white-space: nowrap;
                 text-overflow: ellipsis;
+                font-size: 0.95rem;
+                color: #334155;
+                border-bottom: 1px solid #e2e8f0;
+                box-sizing: border-box;
             }
             
-            .gantt-cell.task-name { font-weight: 500; color: #1e293b; justify-content: flex-start; }
+            .gantt-cell.task-name { font-weight: 600; color: #1e293b; justify-content: flex-start; text-align: left; }
             .gantt-cell.date { justify-content: center; color: #64748b; font-size: 0.8rem; }
             .gantt-cell.status { justify-content: center; }
 
-            /* Status Badges */
+            /* Remove right border on the last cell if needed, but we keep it matching the image */
+            .gantt-cell.col-type { border-right: 1px solid #e2e8f0; }
+            
+            /* Add some padding to tasks to indent them */
+            .vis-group-task-content .gantt-cell.task-name {
+                padding-left: 20px !important;
+                font-weight: 600;
+                color: #1e293b;
+            }
             .badge {
                 padding: 2px 8px;
                 border-radius: 12px;
@@ -226,26 +278,40 @@
             .badge-completed { background: #dcfce7; color: #16a34a; }
             .badge-delayed { background: #fee2e2; color: #dc2626; }
 
-            /* Timeline Items Styling */
+            /* Adjust vis-item layout */
             .vis-item {
                 border-radius: 4px;
                 border: none;
-                font-size: 12px;
+                font-size: 13px;
+                font-weight: 500;
                 box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-                height: var(--gantt-row-height);
-                min-height: var(--gantt-row-height);
+                height: 30px !important;
+                min-height: 30px !important;
+                margin-top: 8px; /* Adds space so it centers vertically in the row */
+                display: flex;
+                align-items: center;
+                justify-content: center;
             }
             
             .vis-item .vis-item-overflow {
-                overflow: visible;
+                overflow: hidden;
             }
 
             .vis-item-content {
-                padding: 0 4px;
+                padding: 0 8px;
                 display: flex;
                 align-items: center;
                 height: 100%;
-                line-height: var(--gantt-row-height);
+                line-height: normal !important;
+                width: 100%;
+                justify-content: flex-start; /* Alinear texto a la izquierda en la barrita */
+            }
+            
+            .task-inner-text {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                color: white; /* Texto en blanco para que resalte en las barritas de colores */
             }
 
             /* Utilidad: tamaño de celda/row de la línea de tiempo */
