@@ -155,7 +155,7 @@ input[disabled] {
   color: #d0921a;
 }
 .prioridad-alta {
-  color: #9d1d1e;
+  color: #D32F2F;
 }
 .pendiente {
   color: var(--azul);

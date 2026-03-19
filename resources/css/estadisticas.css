@@ -183,7 +183,7 @@ input[type="date"]:focus {
   transition: width 0.4s;
 }
 .progreso.sobre-presupuesto {
-  background-color: #9d1d1e;
+  background-color: #D32F2F;
 }
 .progreso.bajo-presupuesto {
   background-color: #b9d01a;

@@ -688,14 +688,15 @@
                 font-weight: 600;
             }
             .select2-container--default .select2-selection--single .select2-selection__clear {
-                height: 50px; /* Ajustado */
-                line-height: 50px; /* Ajustado */
-                margin-right: 32px;
+                position: absolute;
+                right: 25px;
+                top: 50%;
+                transform: translateY(-50%);
                 color: #94a3b8;
-                font-size: 1.6rem; /* Un poco más grande */
+                font-size: 1.6rem;
                 font-weight: normal;
-                display: flex;
-                align-items: center;
+                cursor: pointer;
+                z-index: 2;
             }
             .select2-container--default .select2-selection--single .select2-selection__clear:hover {
                 color: #ef4444;

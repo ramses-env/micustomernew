@@ -143,6 +143,16 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   // Almacenar todos los tickets para filtrar localmente
   let allTickets = [];
+  let searchTerm = "";
+
+  function highlightText(text, term) {
+    if (!term) return text;
+    // Removemos posibles tags html del texto base antes de buscar
+    const safeText = String(text).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(${escapedTerm})`, 'gi');
+    return safeText.replace(regex, '<mark style="background-color: #fef08a; padding: 0 2px; border-radius: 2px; color: #1e293b; font-weight: bold;">$1</mark>');
+  }
 
   function createGroupRow(t) {
     const tn = t.titulo || "Tarea";
@@ -159,14 +169,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     const tipoActOrig = t.tipoActividad || "Preventivo";
     const tipoAct =
       tipoActOrig.charAt(0).toUpperCase() + tipoActOrig.slice(1).toLowerCase();
+
+    const highlightedTn = highlightText(tn, searchTerm);
+    const highlightedLugar = highlightText(lugar, searchTerm);
+    const highlightedResp = highlightText(resp, searchTerm);
+    const highlightedClasif = highlightText(clasif, searchTerm);
+    const highlightedTipoAct = highlightText(tipoAct, searchTerm);
+
     return `
       <div class="gantt-group-row vis-group-task-content">
-        <div class="gantt-cell col-task task-name" title="${tn}">${tn}</div>
-        <div class="gantt-cell col-place" title="${lugar}">${lugar}</div>
-        <div class="gantt-cell col-resp" title="${resp}">${resp}</div>
+        <div class="gantt-cell col-task task-name" title="${tn}">${highlightedTn}</div>
+        <div class="gantt-cell col-place" title="${lugar}">${highlightedLugar}</div>
+        <div class="gantt-cell col-resp" title="${resp}">${highlightedResp}</div>
         <div class="gantt-cell col-cost" title="${costo}">${costo}</div>
-        <div class="gantt-cell col-class" title="${clasif}">${clasif}</div>
-        <div class="gantt-cell col-type" title="${tipoAct}">${tipoAct}</div>
+        <div class="gantt-cell col-class" title="${clasif}">${highlightedClasif}</div>
+        <div class="gantt-cell col-type" title="${tipoAct}">${highlightedTipoAct}</div>
       </div>
     `;
   }
