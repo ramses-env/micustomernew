@@ -292,7 +292,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     zoomKey: "ctrlKey",
     verticalScroll: true,
     showCurrentTime: true,
-    margin: { item: 5 },
+    margin: {
+      item: 0 /* Eliminado margen para que la barra ocupe más espacio */,
+      axis: 0,
+    },
     groupHeightMode: "fixed",
     groupHeight: rowHeight,
 

@@ -17,7 +17,7 @@
                 --gantt-col-width: 130px;
                 --gantt-col-count: 6;
                 /* Ajustar altura de fila para que se ajuste mejor al contenido */
-                --gantt-row-height: 46px;
+                --gantt-row-height: 45px;
                 /* Anchos específicos por columna (manteniendo el total: 780px) */
                 --col-task: 190px;
                 --col-place: 110px;
@@ -135,11 +135,14 @@
             
             /* Fallback: si el contenido del label viene como divs simples, formatear en columnas */
             .vis-label .vis-inner > div {
+
                 display: flex;
                 align-items: center;
                 height: 100%;
-                font-size: 1.15rem;
-                color: #334155;
+                font-size: 1.15rem; 
+                margin-left: 10px;  /* relativo al html */
+              
+                color: #444444ff;
             }
             .vis-label .vis-inner > div > div {
                 width: var(--gantt-col-width);
@@ -285,9 +288,9 @@
                 font-size: 13px;
                 font-weight: 500;
                 box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-                height: 30px !important;
-                min-height: 30px !important;
-                margin-top: 8px; /* Adds space so it centers vertically in the row */
+                height: 38px !important;
+                min-height: 38px !important;
+                margin-top: 3px; /* Centrado vertical ajustado */
                 display: flex;
                 align-items: center;
                 justify-content: center;
