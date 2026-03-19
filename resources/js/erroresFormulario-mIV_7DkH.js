@@ -82,6 +82,13 @@ const i = {
   fecha_programadaVacio: "Por favor, seleccione una fecha programada.",
   hora_programadaVacio: "Por favor, seleccione una hora programada.",
   tipoMantenimientoVacio: "Por favor, seleccione un tipo de mantenimiento.",
+  // Validaciones de costo para Mantenimiento Preventivo
+  costoRequeridoVacio:
+    "Por favor, capture el costo (MXN) para Mantenimiento Preventivo.",
+  costoExternoMayorCeroVacio:
+    "Para clasificación Externo el costo debe ser mayor a 0.",
+  costoInternoNoNegativoVacio:
+    "Para clasificación Interno el costo no puede ser negativo.",
   comentarioCierreTicketLargo:
     "El comentario de cierre del ticket no debe exceder los 200 caracteres.",
   comentarioLargo:

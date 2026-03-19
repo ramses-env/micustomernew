@@ -25,3 +25,9 @@ MCSDB.sql
 /public/build
 public.zip
 vendor.zip
+
+
+
+public/hot
+public/build/
+resources/js/chunks/

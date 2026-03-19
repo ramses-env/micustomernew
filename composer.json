@@ -44,6 +44,12 @@
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
         ],
+        "tickets:archivar": [
+            "@php artisan tickets:archivar"
+        ],
+        "tickets:clean": [
+            "@php artisan tickets:clean"
+        ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],

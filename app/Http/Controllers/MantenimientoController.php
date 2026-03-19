@@ -280,6 +280,13 @@ class MantenimientoController extends Controller
             'prioridadMantenimiento' => 'required|string',
             'evidenciaMantenimiento' => 'nullable|mimes:jpeg,png,pdf|max:2048',
             'comentarioMantenimiento' => 'nullable|string|max:200',
+            // Campos de preventivo (opcionales, visibles al abrir el switch)
+            'fecha_programada' => 'nullable|date',
+            'hora_programada' => 'nullable|integer|min:0|max:23',
+            'minuto' => 'nullable|integer|min:0|max:59',
+            'tipoActividad' => 'nullable|string|max:100',
+            'clasificacion' => 'nullable|in:Interno,Externo',
+            'costoMXN' => 'nullable|numeric|min:0',
         ]);
 
         // Generar el folio del ticket
@@ -329,8 +336,65 @@ class MantenimientoController extends Controller
         $ticket->usuario_idUsuario = Auth::id();
         $ticket->habitacionLugar_idHL = $request->input('habitacionLugar');
         $ticket->comentarioMantenimiento = $request->input('comentarioMantenimiento', '');
-        // Considerar los tickets internos como Preventivos por defecto
-        $ticket->tipo = $request->input('tipoMantenimiento', 'Preventivo');
+        // Por defecto Correctivo; si el usuario abrió la sección Preventivo y llenó datos, cambiar a Preventivo
+        $ticket->tipo = 'Correctivo';
+        // Guardar campos de la sección de preventivo si están presentes
+        $fechaProgramada = $request->input('fecha_programada');
+        $horaProgramada = $request->input('hora_programada');
+        $minProgramado = $request->input('minuto');
+        // Tipo de actividad / clasificación / costo (opcionales)
+        if ($request->filled('tipoActividad')) {
+            $ticket->tipoActividad = $request->input('tipoActividad');
+        }
+        // Compatibilidad: si vienen checkboxes individuales, mapear a 'clasificacion'
+        $clasificacion = $request->input('clasificacion');
+        if (!$clasificacion) {
+            if ($request->has('clasifInterno')) {
+                $clasificacion = 'Interno';
+            } elseif ($request->has('clasifExterno')) {
+                $clasificacion = 'Externo';
+            }
+        }
+        if ($clasificacion) {
+            $ticket->clasificacion = $clasificacion;
+        }
+        // Normalizar costo desde posibles campos (costoMXN, costo, costo_display)
+        $costoRaw = $request->input('costoMXN', $request->input('costo', $request->input('costo_display')));
+        $costoStr = is_string($costoRaw) ? preg_replace('/[^0-9\.\-]/', '', $costoRaw) : $costoRaw;
+        $costoVal = ($costoStr !== null && $costoStr !== '') ? (float) $costoStr : null;
+
+        // Solo marcar Preventivo si hay fecha programada + tipoActividad + clasificacion + costo válido
+        $preventivoFields = !empty($fechaProgramada) && $request->filled('tipoActividad') && !empty($clasificacion);
+        if ($preventivoFields) {
+            // Validar costo requerido según la clasificación
+            if ($costoVal === null) {
+                return back()->withErrors(['costoMXN' => 'El costo es requerido para Mantenimiento Preventivo.'])->withInput();
+            }
+            if ($clasificacion === 'Externo' && $costoVal <= 0) {
+                return back()->withErrors(['costoMXN' => 'Para clasificación Externo el costo debe ser mayor a 0.'])->withInput();
+            }
+            if ($clasificacion === 'Interno' && $costoVal < 0) {
+                return back()->withErrors(['costoMXN' => 'Para clasificación Interno el costo no puede ser negativo.'])->withInput();
+            }
+            // Asignar costo validado
+            $ticket->costoMXN = $costoVal;
+            // Programar fecha/hora y marcar Preventivo
+            try {
+                $dt = new \DateTime($fechaProgramada);
+                $hora = is_null($horaProgramada) || $horaProgramada === '' ? 9 : (int) $horaProgramada;
+                $min = is_null($minProgramado) || $minProgramado === '' ? 0 : (int) $minProgramado;
+                $dt->setTime($hora, $min);
+                $ticket->fCompromisoMantenimiento = $dt->format('Y-m-d H:i:s');
+                $ticket->tipo = 'Preventivo';
+            } catch (\Exception $e) {
+                // Si la fecha no es válida, mantener Correctivo
+            }
+        } else {
+            // Si no es preventivo, guardar costo si fue proporcionado y es válido (>=0)
+            if ($costoVal !== null && $costoVal >= 0) {
+                $ticket->costoMXN = $costoVal;
+            }
+        }
         $ticket->save();
 
         // dd( $ticket);

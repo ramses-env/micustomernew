@@ -217,6 +217,53 @@ function F() {
         E = !0;
       }
     }),
+    (function () {
+      try {
+        const form = r;
+        // Detectar clasificación robustamente
+        let clasif = null;
+        const selByName = form.querySelector('input[name="clasificacion"]:checked');
+        if (selByName && selByName.value) clasif = selByName.value;
+        const chkInt = form.querySelector("#clasifInterno");
+        const chkExt = form.querySelector("#clasifExterno");
+        if (!clasif) {
+          chkInt && chkInt.checked && (clasif = "Interno");
+          chkExt && chkExt.checked && (clasif = "Externo");
+        }
+        const costoInput =
+          form.querySelector("#costo_display") ||
+          form.querySelector('input[name="costoMXN"]') ||
+          form.querySelector('input[name="costo"]');
+        const raw =
+          costoInput && typeof costoInput.value === "string"
+            ? costoInput.value.replace(/[^0-9.\-]/g, "")
+            : costoInput && costoInput.value != null
+              ? costoInput.value
+              : null;
+        const costo =
+          raw !== null && raw !== "" && !isNaN(parseFloat(raw))
+            ? parseFloat(raw)
+            : null;
+        // Considerar activo el bloque preventivo si el switch está encendido o hay fecha programada o existe el input de costo
+        const toggle = document.getElementById("toggleSwitch");
+        const fecha = form.querySelector("#fecha_programada");
+        const preventivoUI =
+          (toggle && toggle.checked) || (fecha && fecha.value) || !!costoInput;
+        if (clasif) {
+          if (preventivoUI && costo === null) {
+            e.push(c("costoRequerido"));
+            o = !1;
+          }
+          if (clasif === "Externo" && costo !== null && !(costo > 0)) {
+            e.push(c("costoExternoMayorCero"));
+            o = !1;
+          } else if (clasif === "Interno" && costo !== null && costo < 0) {
+            e.push(c("costoInternoNoNegativo"));
+            o = !1;
+          }
+        }
+      } catch {}
+    })(),
     o ? M() : l(e),
     o
   );

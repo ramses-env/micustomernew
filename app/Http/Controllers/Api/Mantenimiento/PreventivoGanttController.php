@@ -14,6 +14,23 @@ class PreventivoGanttController extends Controller
     public function index(Request $request)
     {
         $unidadId = session('unidad_id');
+        $mes = $request->query('mes'); // formato esperado: YYYY-MM
+        $filtrarPorMes = false;
+        $inicioMes = null;
+        $finMes = null;
+        if (is_string($mes)) {
+            try {
+                // Validar formato exacto YYYY-MM
+                $dt = Carbon::createFromFormat('Y-m', $mes);
+                if ($dt && $dt->format('Y-m') === $mes) {
+                    $inicioMes = $dt->copy()->startOfMonth();
+                    $finMes = $dt->copy()->endOfMonth();
+                    $filtrarPorMes = true;
+                }
+            } catch (\Throwable $e) {
+                // Ignorar filtro si formato inválido
+            }
+        }
         // Sin filtro por mes: traer todos los preventivos de la unidad
         $tickets = ModuloTicket::getTickets(['unidadId' => $unidadId]);
 
@@ -46,8 +63,8 @@ class PreventivoGanttController extends Controller
                 'prioridad' => $t->prioridadTicket ?? '',
                 'tipo' => 'range',
                 'lugar' => $t->nombreHL ?? '',
-                'clasificacion' => $t->nombreEtiqueta ?? null,
-                'tipoActividad' => 'Preventivo',
+                'clasificacion' => 'Externo',
+                'tipoActividad' => null,
                 'costo' => $t->costo ?? null,
             ];
         })->values();
@@ -65,6 +82,11 @@ class PreventivoGanttController extends Controller
                 : Carbon::parse($m->fCreacionMantenimiento);
             $inicio = $base->copy()->startOfDay();
             $fin = $base->copy()->endOfDay();
+            $tipoActividad = $m->tipoActividad ?? null;
+            $tipoActividadNorm = $tipoActividad ? strtoupper(trim($tipoActividad)) : null;
+            if ($tipoActividadNorm === 'MANTENIEMINTO') {
+                $tipoActividadNorm = 'MANTENIMIENTO';
+            }
             return [
                 'id' => 'M-' . $m->idModuloMantenimiento,
                 'folio' => $m->folioMantenimiento,
@@ -77,14 +99,28 @@ class PreventivoGanttController extends Controller
                 'prioridad' => $m->prioridadMantenimiento ?? '',
                 'tipo' => 'range',
                 'lugar' => $m->habitacionLugarNombre ?? '',
-                'clasificacion' => $m->etiquetaNombre ?? null,
-                'tipoActividad' => 'Preventivo',
+                'clasificacion' => $m->clasificacion ?? 'Interno',
+                'tipoActividad' => $tipoActividadNorm,
                 'costo' => $m->costoMXN ?? null,
             ];
         })->values();
 
         // Unificar ambas fuentes
         $items = $itemsTickets->merge($itemsMantto)->values();
+
+        // Filtrar por mes si se solicitó
+        if ($filtrarPorMes && $inicioMes && $finMes) {
+            $items = $items->filter(function ($it) use ($inicioMes, $finMes) {
+                try {
+                    $ini = Carbon::parse($it['inicio']);
+                    $fin = Carbon::parse($it['fin']);
+                } catch (\Throwable $e) {
+                    return false;
+                }
+                // Intersección con el rango del mes
+                return $ini->lte($finMes) && $fin->gte($inicioMes);
+            })->values();
+        }
 
         return response()->json($items);
     }

@@ -35,15 +35,23 @@ document.addEventListener("DOMContentLoaded", async function () {
     inputMes.value = toYM(today);
   }
   let selectedYM = inputMes && inputMes.value ? inputMes.value : toYM(today);
-  let currentUrl = baseUrl || null;
+  let currentUrl = baseUrl ? `${baseUrl}?mes=${selectedYM}` : null;
 
   function createGroupRow(t) {
     const tn = t.titulo || "Tarea";
     const lugar = t.lugar || "";
     const resp = t.responsable || "";
-    const costo = t.costo != null ? String(t.costo) : "";
+    const costo =
+      t.costo != null
+        ? new Intl.NumberFormat("es-MX", {
+            style: "currency",
+            currency: "MXN",
+          }).format(t.costo)
+        : "";
     const clasif = t.clasificacion || t.categoria || "";
-    const tipoAct = t.tipoActividad || "Preventivo";
+    const tipoActOrig = t.tipoActividad || "Preventivo";
+    const tipoAct =
+      tipoActOrig.charAt(0).toUpperCase() + tipoActOrig.slice(1).toLowerCase();
     return `
       <div class="gantt-group-row">
         <div class="gantt-cell col-task task-name" title="${tn}">${tn}</div>
@@ -169,6 +177,16 @@ document.addEventListener("DOMContentLoaded", async function () {
     const inicioStr = moment(t.inicio).format("DD/MM/YYYY");
     const finStr = moment(t.fin).format("DD/MM/YYYY");
     const statusText = t.estado;
+    const tipoActOrig = t.tipoActividad || "Preventivo";
+    const tipoAct =
+      tipoActOrig.charAt(0).toUpperCase() + tipoActOrig.slice(1).toLowerCase();
+    const costoFormatted =
+      t.costo != null
+        ? new Intl.NumberFormat("es-MX", {
+            style: "currency",
+            currency: "MXN",
+          }).format(t.costo)
+        : "N/A";
     const titleHtml = `
             <div class="tooltip-title">
                 <span>${t.titulo}</span>
@@ -178,6 +196,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             <div class="tooltip-row"><strong>Lugar:</strong> ${
               t.lugar || "Sin lugar"
             }</div>
+            <div class="tooltip-row"><strong>Tipo de Actividad:</strong> ${tipoAct}</div>
+            <div class="tooltip-row"><strong>Costo:</strong> ${costoFormatted}</div>
             <div class="tooltip-row"><strong>Inicio:</strong> ${inicioStr}</div>
             <div class="tooltip-row"><strong>Fin:</strong> ${finStr}</div>
             <div class="tooltip-row"><strong>Responsable:</strong> ${
@@ -298,7 +318,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   }, AUTO_REFRESH_MS);
 
   async function refresh() {
-    currentUrl = baseUrl || null;
+    currentUrl = baseUrl ? `${baseUrl}?mes=${selectedYM}` : null;
     const data = await loadTicketsFromApi(currentUrl);
     const raw = data && data.length ? data : [];
     tickets = raw.map((t) => {
@@ -335,17 +355,30 @@ document.addEventListener("DOMContentLoaded", async function () {
       const inicioStr = moment(t.inicio).format("DD/MM/YYYY");
       const finStr = moment(t.fin).format("DD/MM/YYYY");
       const statusText = t.estado;
+      const tipoActOrig = t.tipoActividad || "Preventivo";
+      const tipoAct =
+        tipoActOrig.charAt(0).toUpperCase() +
+        tipoActOrig.slice(1).toLowerCase();
+      const costoFormatted =
+        t.costo != null
+          ? new Intl.NumberFormat("es-MX", {
+              style: "currency",
+              currency: "MXN",
+            }).format(t.costo)
+          : "N/A";
       const titleHtml = `
                 <div class="tooltip-title">
-                    <span>${"${"}t.titulo${"}"}</span>
-                    <span class="tooltip-badge">${"${"}statusText${"}"}</span>
+                    <span>${t.titulo}</span>
+                    <span class="tooltip-badge">${statusText}</span>
                 </div>
-                <div class="tooltip-row"><strong>Folio:</strong> ${"${"}t.folio${"}"}</div>
-                <div class="tooltip-row"><strong>Lugar:</strong> ${"${"}t.lugar || 'Sin lugar'${"}"}</div>
-                <div class="tooltip-row"><strong>Inicio:</strong> ${"${"}inicioStr${"}"}</div>
-                <div class="tooltip-row"><strong>Fin:</strong> ${"${"}finStr${"}"}</div>
-                <div class="tooltip-row"><strong>Responsable:</strong> ${"${"}t.responsable${"}"}</div>
-                <div class="tooltip-row"><strong>Prioridad:</strong> <span class="tooltip-chip">${"${"}t.prioridad${"}"}</span></div>
+                <div class="tooltip-row"><strong>Folio:</strong> ${t.folio}</div>
+                <div class="tooltip-row"><strong>Lugar:</strong> ${t.lugar || "Sin lugar"}</div>
+                <div class="tooltip-row"><strong>Tipo de Actividad:</strong> ${tipoAct}</div>
+                <div class="tooltip-row"><strong>Costo:</strong> ${costoFormatted}</div>
+                <div class="tooltip-row"><strong>Inicio:</strong> ${inicioStr}</div>
+                <div class="tooltip-row"><strong>Fin:</strong> ${finStr}</div>
+                <div class="tooltip-row"><strong>Responsable:</strong> ${t.responsable}</div>
+                <div class="tooltip-row"><strong>Prioridad:</strong> <span class="tooltip-chip">${t.prioridad}</span></div>
             `;
       return {
         id: t.id,
@@ -367,13 +400,54 @@ document.addEventListener("DOMContentLoaded", async function () {
   document.getElementById("btnRefresh")?.addEventListener("click", async () => {
     await refresh();
   });
+
+  function setMonthFilter(ym) {
+    selectedYM = ym;
+    if (inputMes) inputMes.value = ym;
+
+    // Adjust timeline window to show full month + margin
+    const start = parseYM(ym);
+    const end = start.clone().endOf("month");
+    timeline.setWindow(
+      start.clone().subtract(3, "days"),
+      end.clone().add(3, "days"),
+    );
+
+    refresh();
+  }
+
+  if (inputMes) {
+    inputMes.addEventListener("change", (e) => {
+      if (e.target.value) setMonthFilter(e.target.value);
+    });
+  }
+  if (btnPrev) {
+    btnPrev.addEventListener("click", () => {
+      const prev = parseYM(selectedYM).subtract(1, "month");
+      setMonthFilter(toYM(prev));
+    });
+  }
+  if (btnNext) {
+    btnNext.addEventListener("click", () => {
+      const next = parseYM(selectedYM).add(1, "month");
+      setMonthFilter(toYM(next));
+    });
+  }
+  if (btnMesActual) {
+    btnMesActual.addEventListener("click", () => {
+      setMonthFilter(toYM(moment().startOf("day")));
+    });
+  }
+
+  // Remove disabled attributes to activate controls
+  inputMes?.removeAttribute("disabled");
+  btnPrev?.removeAttribute("disabled");
+  btnNext?.removeAttribute("disabled");
+  btnMesActual?.removeAttribute("disabled");
+
   setTimeout(() => {
     refresh();
   }, 2000);
-  inputMes?.setAttribute("disabled", "true");
-  btnPrev?.setAttribute("disabled", "true");
-  btnNext?.setAttribute("disabled", "true");
-  btnMesActual?.setAttribute("disabled", "true");
 
   function updateColumnCount() {
     const header = document.querySelector(".gantt-header");
@@ -516,11 +590,13 @@ document.addEventListener("DOMContentLoaded", async function () {
       { header: "Folio", key: "folio", width: 15 },
       { header: "Tarea / Actividad", key: "titulo", width: 30 },
       { header: "Lugar", key: "lugar", width: 25 },
-      { header: "Categoría", key: "categoria", width: 25 },
+      { header: "Responsable", key: "responsable", width: 20 },
+      { header: "Costo", key: "costo", width: 15 },
+      { header: "Clasificación", key: "clasificacion", width: 20 },
+      { header: "Tipo de Actividad", key: "tipoActividad", width: 25 },
       { header: "Inicio", key: "inicio", width: 20 },
       { header: "Fin", key: "fin", width: 20 },
       { header: "Estado", key: "estado", width: 15 },
-      { header: "Responsable", key: "responsable", width: 20 },
       { header: "Prioridad", key: "prioridad", width: 15 },
     ];
 
@@ -534,15 +610,29 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     // Datos
     tickets.forEach((ticket) => {
+      const tipoActOrig = ticket.tipoActividad || "Preventivo";
+      const tipoAct =
+        tipoActOrig.charAt(0).toUpperCase() +
+        tipoActOrig.slice(1).toLowerCase();
+      const costoFormatted =
+        ticket.costo != null
+          ? new Intl.NumberFormat("es-MX", {
+              style: "currency",
+              currency: "MXN",
+            }).format(ticket.costo)
+          : "";
+
       const row = worksheet.addRow({
         folio: ticket.folio,
         titulo: ticket.titulo,
         lugar: ticket.lugar || "Sin lugar",
-        categoria: ticket.categoria,
+        responsable: ticket.responsable,
+        costo: costoFormatted,
+        clasificacion: ticket.clasificacion || ticket.categoria,
+        tipoActividad: tipoAct,
         inicio: moment(ticket.inicio).format("DD/MM/YYYY HH:mm"),
         fin: moment(ticket.fin).format("DD/MM/YYYY HH:mm"),
         estado: ticket.estado,
-        responsable: ticket.responsable,
         prioridad: ticket.prioridad,
       });
 
@@ -668,7 +758,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
       }
     },
-    true
+    true,
   );
   legend?.addEventListener("mouseleave", () => clearHighlights(), true);
 
@@ -765,7 +855,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         "tooltip-delayed",
         "tooltip-pending",
         "tooltip-inprogress",
-        "tooltip-closed"
+        "tooltip-closed",
       );
       tooltip.classList.add("tooltip-light");
       if (itemEl.classList.contains("status-pending"))

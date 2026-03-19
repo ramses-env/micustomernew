@@ -1,0 +1,144 @@
+Comandos de Laravel y Alias Personalizados — Guía
+Última actualización: 2026-03-19
+
+USO
+- Copia y pega comandos en tu terminal.
+- Para hacer permanentes los alias: añade al ~/.zshrc y recarga con: source ~/.zshrc
+
+==================================================
+LARAVEL (ARTISAN)
+==================================================
+php artisan serve                              # iniciar servidor de desarrollo
+php artisan migrate                            # ejecutar migraciones
+php artisan migrate:fresh --seed               # recrear base de datos y sembrar
+php artisan make:model Post -mcr               # crear modelo + migración + controlador resource
+php artisan make:controller UserController --resource   # crear controlador REST
+php artisan make:migration create_users_table  # crear migración
+php artisan db:seed                            # ejecutar seeders
+php artisan tinker                             # REPL
+php artisan route:list                         # listar rutas
+php artisan cache:clear                        # limpiar cache
+php artisan config:clear                       # limpiar cache de config
+php artisan queue:work                         # iniciar worker de colas
+php artisan storage:link                       # enlazar storage público
+
+# Comandos personalizados del proyecto (tickets)
+php artisan tickets:archivar                   # archiva en bloque tickets abiertos (no destructivo)
+php artisan tickets:clean                      # borra todos los tickets (TRUNCATE). Restringido a entornos locales; usa --force para otros
+php artisan tickets:archivar-modulo Mantenimiento Tecnologia   # archiva por módulos (nombres de departamento)
+php artisan tickets:clean-modulo Mantenimiento                  # borra por módulo(s). Usa --force si no es entorno local
+php artisan tickets:clean-all                  # borra TODO: moduloticket, modulomantenimiento y moduloti (usa --force fuera de local)
+php artisan tickets:clean-seccion --unidad "Hotel A"           # borra por unidad
+php artisan tickets:clean-seccion --area "Pisos"               # borra por área
+php artisan tickets:clean-seccion --lugar "Habitación 101"     # borra por lugar
+php artisan tickets:clean-tipo Correctivo Preventivo           # borra por tipoTicket
+php artisan tickets:clean-estado Abierto Cerrado               # borra por estatusTicket
+php artisan mantenimiento:clean --clasificacion=Interno        # borra mantenimiento interno (tabla modulomantenimiento)
+php artisan ti:clean                                           # borra tickets internos de Tecnología (tabla moduloti)
+
+==================================================
+ALIAS PERSONALIZADOS (PROYECTO)
+==================================================
+alias art='php artisan'                        # atajo corto para Artisan
+alias pa='php artisan'                         # alias alterno a Artisan
+alias tix-archivar='php artisan tickets:archivar'   # archiva tickets abiertos
+alias tix-clean='php artisan tickets:clean'         # borra todos los tickets (moduloticket)
+# Ejemplos con módulos (usar directamente, o crea alias específicos si siempre repites los mismos)
+# php artisan tickets:archivar-modulo Tecnologia
+# php artisan tickets:clean-modulo Mantenimiento --force
+# Alias útiles adicionales (opcionales)
+# alias tix-all='php artisan tickets:clean-all'              # borra TODO (tres tablas)
+# alias tix-unidad='php artisan tickets:clean-seccion --unidad "Hotel A"'  # borra por unidad
+# alias mant-clean-int='php artisan mantenimiento:clean --clasificacion=Interno' # borra mantenimiento interno
+
+
+php artisan about                                          # información de la app y del entorno
+php artisan app:name                                       # cambia el namespace base de la aplicación
+php artisan cache:clear                                    # limpia la caché de la aplicación
+php artisan cache:forget                                   # elimina una clave específica de caché
+php artisan cache:prune-stale-tags                         # purga etiquetas obsoletas de caché
+php artisan clear-compiled                                 # borra archivos compilados del framework
+php artisan config:cache                                   # genera caché de configuración
+php artisan config:clear                                   # limpia la caché de configuración
+php artisan db                                             # utilidades de base de datos (ver subcomandos)
+php artisan db:monitor                                     # monitoriza la salud/latencia de la BD
+php artisan db:seed                                        # ejecuta los seeders
+php artisan db:show                                        # muestra info de la conexión/BD actual
+php artisan db:table                                       # muestra la estructura de una tabla
+php artisan db:wipe                                        # elimina todas las tablas del esquema actual
+php artisan down                                           # activa modo mantenimiento
+php artisan env                                            # muestra/gestiona variables de entorno
+php artisan env:decrypt                                    # desencripta archivos .env.encrypted
+php artisan env:encrypt                                    # encripta archivo .env
+php artisan event:cache                                    # cachea mapeo eventos → listeners
+php artisan event:clear                                    # limpia caché de eventos
+php artisan event:list                                     # lista eventos y listeners registrados
+php artisan key:generate                                   # genera APP_KEY y lo escribe en .env
+php artisan lang:publish                                   # publica archivos de idioma en /lang
+php artisan make:cast                                      # crea un value cast
+php artisan make:channel                                   # crea un canal de broadcast
+php artisan make:command                                   # crea un comando Artisan
+php artisan make:component                                 # crea un componente Blade
+php artisan make:controller                                # crea un controlador
+php artisan make:event                                     # crea un evento
+php artisan make:exception                                 # crea una clase de excepción
+php artisan make:factory                                   # crea una factory de modelos
+php artisan make:job                                       # crea un job de colas
+php artisan make:listener                                  # crea un listener de evento
+php artisan make:mail                                      # crea un mailable
+php artisan make:middleware                                # crea un middleware
+php artisan make:migration                                 # crea una migración
+php artisan make:model                                     # crea un modelo Eloquent
+php artisan make:notification                              # crea una notificación
+php artisan make:observer                                  # crea un observer de modelo
+php artisan make:policy                                    # crea una policy de autorización
+php artisan make:provider                                  # crea un service provider
+php artisan make:request                                   # crea un Form Request
+php artisan make:resource                                  # crea un API Resource
+php artisan make:rule                                      # crea una regla de validación
+php artisan make:scope                                     # crea un scope de consultas
+php artisan make:seeder                                    # crea un seeder
+php artisan make:test                                      # crea una prueba (Pest/PHPUnit)
+php artisan migrate                                        # ejecuta migraciones pendientes
+php artisan migrate:fresh                                  # borra tablas y migra desde cero
+php artisan migrate:install                                # crea tabla de control 'migrations'
+php artisan migrate:refresh                                # revierte y vuelve a migrar
+php artisan migrate:reset                                  # revierte todas las migraciones
+php artisan migrate:rollback                               # revierte el último lote
+php artisan migrate:status                                 # muestra estado de migraciones
+php artisan optimize                                       # genera cachés (config/rutas/vistas)
+php artisan optimize:clear                                 # limpia cachés de optimización
+php artisan package:discover                               # descubre proveedores de paquetes
+php artisan queue:clear                                    # vacía trabajos de una cola
+php artisan queue:failed                                   # lista trabajos fallidos
+php artisan queue:failed-table                             # crea migración para failed_jobs
+php artisan queue:flush                                    # borra todos los failed jobs
+php artisan queue:forget                                   # elimina un failed job por ID
+php artisan queue:listen                                   # ejecuta listener de colas (bloqueante)
+php artisan queue:monitor                                  # monitoriza tamaño/edad de las colas
+php artisan queue:prune-batches                            # depura batches antiguos
+php artisan queue:prune-failed                             # depura failed jobs antiguos
+php artisan queue:restart                                  # señaliza reinicio de workers
+php artisan queue:retry                                    # reintenta un failed job (ID)
+php artisan queue:retry-batch                              # reintenta un batch de failed jobs
+php artisan queue:work                                     # inicia worker de colas (procesa jobs)
+php artisan route:cache                                    # cachea rutas
+php artisan route:clear                                    # limpia caché de rutas
+php artisan route:list                                     # lista rutas registradas
+php artisan schedule:list                                  # lista tareas programadas
+php artisan schedule:run                                   # ejecuta tareas programadas debidas
+php artisan schedule:test                                  # prueba la ejecución de una tarea
+php artisan schedule:work                                  # inicia el worker del scheduler
+php artisan schema:dump                                    # vuelca esquema SQL a archivo
+php artisan serve                                          # servidor de desarrollo
+php artisan storage:link                                   # enlaza storage público a public/storage
+php artisan test                                           # ejecuta test suite
+php artisan tinker                                         # REPL interactivo de Laravel (PsySH)
+php artisan vendor:publish                                 # publica assets/config de paquetes
+php artisan view:cache                                     # compila y cachea vistas
+php artisan view:clear                                     # limpia caché de vistas
+php artisan inspire                                        # muestra una frase inspiradora
+php artisan tickets:wipe --yes                             # borrado masivo (si existe); requiere confirmación
+php artisan tickets:wipe --only=modulomantenimiento,seguimiento_mantenimiento,estatus_tiempo_mantenimiento --yes   # borrado selectivo (si existe)
+php artisan tickets:wipe --only=moduloticket --yes         # borra solo moduloticket (si existe)
+php artisan tickets:wipe --only=moduloglitch --yes         # borra solo moduloglitch (si existe)
