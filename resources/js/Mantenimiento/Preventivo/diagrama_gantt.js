@@ -37,6 +37,113 @@ document.addEventListener("DOMContentLoaded", async function () {
   let selectedYM = inputMes && inputMes.value ? inputMes.value : toYM(today);
   let currentUrl = baseUrl ? `${baseUrl}?mes=${selectedYM}` : null;
 
+  // Variables para filtros de area y lugar
+  let selectedAreaName = "";
+  let selectedLugarName = "";
+  const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
+
+  function toggleBtnLimpiarFiltros() {
+    if (btnLimpiarFiltros) {
+      if (selectedAreaName || selectedLugarName) {
+        btnLimpiarFiltros.style.display = "inline-block";
+      } else {
+        btnLimpiarFiltros.style.display = "none";
+      }
+    }
+  }
+
+  if (btnLimpiarFiltros) {
+    btnLimpiarFiltros.addEventListener("click", () => {
+      if (window.$) {
+        window.$("#filtroArea").val(null).trigger("change");
+        window.$("#filtroLugar").val(null).trigger("change");
+      }
+      selectedAreaName = "";
+      selectedLugarName = "";
+      toggleBtnLimpiarFiltros();
+      refreshLocalFilter();
+    });
+  }
+
+  // Inicializar Select2 para Área y Lugar
+  if (window.$ && window.$("#filtroArea").length) {
+    window
+      .$("#filtroArea")
+      .select2({
+        placeholder: "Selecciona un área",
+        allowClear: true,
+        ajax: {
+          url: "/api/buscar-areas",
+          dataType: "json",
+          delay: 250,
+          data: function (params) {
+            return { search: params.term };
+          },
+          processResults: function (data) {
+            return {
+              results: data.map(function (item) {
+                return { id: item.id, text: item.text };
+              }),
+            };
+          },
+          cache: true,
+        },
+      })
+      .on("change", function () {
+        const data = window.$(this).select2("data");
+        selectedAreaName = data.length && data[0].id ? data[0].text : "";
+
+        // Limpiar lugar si se cambia de área
+        window.$("#filtroLugar").val(null).trigger("change");
+        toggleBtnLimpiarFiltros();
+        refreshLocalFilter();
+      });
+  }
+
+  if (window.$ && window.$("#filtroLugar").length) {
+    window
+      .$("#filtroLugar")
+      .select2({
+        placeholder: "Selecciona un lugar",
+        allowClear: true,
+        ajax: {
+          url: "/api/buscar-lugares",
+          dataType: "json",
+          delay: 250,
+          data: function (params) {
+            const areaId = window.$("#filtroArea").val();
+            return {
+              search: params.term,
+              area_id: areaId,
+            };
+          },
+          processResults: function (data) {
+            return {
+              results: data.map(function (item) {
+                // Extract just the place name from "Area - Lugar" format if needed
+                let text = item.text;
+                const separatorIndex = text.indexOf(" - ");
+                if (separatorIndex !== -1) {
+                  text = text.substring(separatorIndex + 3);
+                }
+                return { id: item.id, text: text };
+              }),
+            };
+          },
+          cache: true,
+        },
+      })
+      .on("change", function () {
+        const data = window.$(this).select2("data");
+        selectedLugarName = data.length && data[0].id ? data[0].text : "";
+        toggleBtnLimpiarFiltros();
+        refreshLocalFilter();
+      });
+  }
+
+  // Almacenar todos los tickets para filtrar localmente
+  let allTickets = [];
+
   function createGroupRow(t) {
     const tn = t.titulo || "Tarea";
     const lugar = t.lugar || "";
@@ -112,7 +219,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     },
   ];
   const apiTickets = await loadTicketsFromApi(currentUrl);
-  let tickets = (apiTickets && apiTickets.length ? apiTickets : []).map((t) => {
+  allTickets = (apiTickets && apiTickets.length ? apiTickets : []).map((t) => {
     // Flexibilidad de nombres de campos
     const start = t.inicio || t.start || t.fecha_inicio || t.fechaInicio;
     const end = t.fin || t.end || t.fecha_fin || t.fechaFin;
@@ -133,6 +240,93 @@ document.addEventListener("DOMContentLoaded", async function () {
       costo: t.costo ?? null,
     };
   });
+  let tickets = filterTickets(allTickets);
+
+  function filterTickets(ticketList) {
+    return ticketList.filter((t) => {
+      let matchArea = true;
+      let matchLugar = true;
+      if (selectedAreaName) {
+        matchArea = t.categoria === selectedAreaName;
+      }
+      if (selectedLugarName) {
+        matchLugar = t.lugar === selectedLugarName;
+      }
+      return matchArea && matchLugar;
+    });
+  }
+
+  function updateDatasets(newTickets) {
+    const groupsDataN = buildGroupsData(newTickets);
+    groups.update(groupsDataN);
+    const newGroupIds = groupsDataN.map((g) => g.id);
+    const groupsToRemove = groups
+      .getIds()
+      .filter((id) => !newGroupIds.includes(id));
+    if (groupsToRemove.length > 0) {
+      groups.remove(groupsToRemove);
+    }
+
+    const itemsDataN = newTickets.map((t) => {
+      const { color, estado } = estadoAClase(t.estado);
+      const cls = `${color} ${estado}`;
+      const content = "";
+      const inicioStr = moment(t.inicio).format("DD/MM/YYYY");
+      const finStr = moment(t.fin).format("DD/MM/YYYY");
+      const statusText = t.estado;
+      const tipoActOrig = t.tipoActividad || "Preventivo";
+      const tipoAct =
+        tipoActOrig.charAt(0).toUpperCase() +
+        tipoActOrig.slice(1).toLowerCase();
+      const costoFormatted =
+        t.costo != null
+          ? new Intl.NumberFormat("es-MX", {
+              style: "currency",
+              currency: "MXN",
+            }).format(t.costo)
+          : "N/A";
+      const titleHtml = `
+          <div class="tooltip-title">
+              <span>${t.titulo}</span>
+              <span class="tooltip-badge">${statusText}</span>
+          </div>
+          <div class="tooltip-row"><strong>Folio:</strong> ${t.folio}</div>
+          <div class="tooltip-row"><strong>Lugar:</strong> ${t.lugar || "Sin lugar"}</div>
+          <div class="tooltip-row"><strong>Tipo de Actividad:</strong> ${tipoAct}</div>
+          <div class="tooltip-row"><strong>Costo:</strong> ${costoFormatted}</div>
+          <div class="tooltip-row"><strong>Inicio:</strong> ${inicioStr}</div>
+          <div class="tooltip-row"><strong>Fin:</strong> ${finStr}</div>
+          <div class="tooltip-row"><strong>Responsable:</strong> ${t.responsable}</div>
+          <div class="tooltip-row"><strong>Prioridad:</strong> <span class="tooltip-chip">${t.prioridad}</span></div>
+      `;
+      return {
+        id: t.id,
+        group: t.id,
+        content: "",
+        start: t.inicio,
+        end: t.fin,
+        className: cls,
+        type: t.tipo === "point" ? "point" : "range",
+        title: titleHtml,
+      };
+    });
+
+    items.update(itemsDataN);
+    const newItemIds = itemsDataN.map((i) => i.id);
+    const itemsToRemove = items
+      .getIds()
+      .filter((id) => !newItemIds.includes(id));
+    if (itemsToRemove.length > 0) {
+      items.remove(itemsToRemove);
+    }
+
+    setEmptyState(newTickets.length === 0);
+  }
+
+  function refreshLocalFilter() {
+    tickets = filterTickets(allTickets);
+    updateDatasets(tickets);
+  }
 
   // Mapea estado a clases (color + estado) acorde a colores del sistema
   function estadoAClase(estado) {
@@ -370,107 +564,66 @@ document.addEventListener("DOMContentLoaded", async function () {
     refresh();
   }, AUTO_REFRESH_MS);
 
+  let isRefreshing = false;
   async function refresh() {
-    currentUrl = baseUrl ? `${baseUrl}?mes=${selectedYM}` : null;
-    const data = await loadTicketsFromApi(currentUrl);
-    const raw = data && data.length ? data : [];
-    tickets = raw.map((t) => {
-      const start = t.inicio || t.start || t.fecha_inicio || t.fechaInicio;
-      const end = t.fin || t.end || t.fecha_fin || t.fechaFin;
-      return {
-        id:
-          t.id ?? t.ticket_id ?? t.folio ?? Math.random().toString(36).slice(2),
-        folio: t.folio ?? "",
-        titulo: t.titulo ?? t.nombre ?? t.asunto ?? "",
-        categoria: t.categoria ?? t.area ?? "General",
-        estado: t.estado ?? t.status ?? "Programado",
-        responsable: t.responsable ?? t.asignado_a ?? "Sin asignar",
-        inicio: moment(start).isValid() ? moment(start) : today.clone(),
-        fin: moment(end).isValid() ? moment(end) : today.clone().add(1, "days"),
-        prioridad: t.prioridad ?? "",
-        tipo: t.tipo,
-        lugar: t.lugar ?? "",
-        clasificacion: t.clasificacion ?? t.etiqueta ?? "",
-        tipoActividad: t.tipoActividad ?? "Preventivo",
-        costo: t.costo ?? null,
-      };
-    });
+    if (isRefreshing) return;
+    isRefreshing = true;
+    try {
+      currentUrl = baseUrl ? `${baseUrl}?mes=${selectedYM}` : null;
+      const data = await loadTicketsFromApi(currentUrl);
+      if (!data) {
+        console.warn("Refresh failed: no data received from API.");
+        return; // Mantener los datos actuales si hay error
+      }
+      const raw = data.length ? data : [];
+      allTickets = raw.map((t) => {
+        const start = t.inicio || t.start || t.fecha_inicio || t.fechaInicio;
+        const end = t.fin || t.end || t.fecha_fin || t.fechaFin;
+        return {
+          id:
+            t.id ??
+            t.ticket_id ??
+            t.folio ??
+            Math.random().toString(36).slice(2),
+          folio: t.folio ?? "",
+          titulo: t.titulo ?? t.nombre ?? t.asunto ?? "",
+          categoria: t.categoria ?? t.area ?? "General",
+          estado: t.estado ?? t.status ?? "Programado",
+          responsable: t.responsable ?? t.asignado_a ?? "Sin asignar",
+          inicio: moment(start).isValid() ? moment(start) : today.clone(),
+          fin: moment(end).isValid()
+            ? moment(end)
+            : today.clone().add(1, "days"),
+          prioridad: t.prioridad ?? "",
+          tipo: t.tipo,
+          lugar: t.lugar ?? "",
+          clasificacion: t.clasificacion ?? t.etiqueta ?? "",
+          tipoActividad: t.tipoActividad ?? "Preventivo",
+          costo: t.costo ?? null,
+        };
+      });
 
-    // Obtener los datos nuevos
-    const groupsDataN = buildGroupsData(tickets);
-
-    // Actualizar grupos solo si es necesario (update en lugar de clear+add evita parpadeos)
-    groups.update(groupsDataN);
-    // Eliminar grupos que ya no existen
-    const newGroupIds = groupsDataN.map((g) => g.id);
-    const groupsToRemove = groups
-      .getIds()
-      .filter((id) => !newGroupIds.includes(id));
-    if (groupsToRemove.length > 0) {
-      groups.remove(groupsToRemove);
+      refreshLocalFilter();
+    } finally {
+      isRefreshing = false;
     }
-
-    const itemsDataN = tickets.map((t) => {
-      const { color, estado } = estadoAClase(t.estado);
-      const cls = `${color} ${estado}`;
-      const content = "";
-      const inicioStr = moment(t.inicio).format("DD/MM/YYYY");
-      const finStr = moment(t.fin).format("DD/MM/YYYY");
-      const statusText = t.estado;
-      const tipoActOrig = t.tipoActividad || "Preventivo";
-      const tipoAct =
-        tipoActOrig.charAt(0).toUpperCase() +
-        tipoActOrig.slice(1).toLowerCase();
-      const costoFormatted =
-        t.costo != null
-          ? new Intl.NumberFormat("es-MX", {
-              style: "currency",
-              currency: "MXN",
-            }).format(t.costo)
-          : "N/A";
-      const titleHtml = `
-                <div class="tooltip-title">
-                    <span>${t.titulo}</span>
-                    <span class="tooltip-badge">${statusText}</span>
-                </div>
-                <div class="tooltip-row"><strong>Folio:</strong> ${t.folio}</div>
-                <div class="tooltip-row"><strong>Lugar:</strong> ${t.lugar || "Sin lugar"}</div>
-                <div class="tooltip-row"><strong>Tipo de Actividad:</strong> ${tipoAct}</div>
-                <div class="tooltip-row"><strong>Costo:</strong> ${costoFormatted}</div>
-                <div class="tooltip-row"><strong>Inicio:</strong> ${inicioStr}</div>
-                <div class="tooltip-row"><strong>Fin:</strong> ${finStr}</div>
-                <div class="tooltip-row"><strong>Responsable:</strong> ${t.responsable}</div>
-                <div class="tooltip-row"><strong>Prioridad:</strong> <span class="tooltip-chip">${t.prioridad}</span></div>
-            `;
-      return {
-        id: t.id,
-        group: t.id,
-        content: "",
-        start: t.inicio,
-        end: t.fin,
-        className: cls,
-        type: t.tipo === "point" ? "point" : "range",
-        title: titleHtml,
-      };
-    });
-    // Actualizar items en lugar de recrear todos para evitar parpadeos visuales
-    items.update(itemsDataN);
-    const newItemIds = itemsDataN.map((i) => i.id);
-    const itemsToRemove = items
-      .getIds()
-      .filter((id) => !newItemIds.includes(id));
-    if (itemsToRemove.length > 0) {
-      items.remove(itemsToRemove);
-    }
-
-    setEmptyState(tickets.length === 0);
-    // Solo ajustar el fit en el refresh inicial si se necesita, si lo hacemos cada 15s causa parpadeo/movimiento indeseado.
-    // timeline.fit();
   }
 
-  document.getElementById("btnRefresh")?.addEventListener("click", async () => {
-    await refresh();
-  });
+  document
+    .getElementById("btnRefresh")
+    ?.addEventListener("click", async function () {
+      const btn = this;
+      const icon = btn.querySelector("i");
+      if (icon) icon.classList.add("fa-spin");
+      btn.disabled = true;
+
+      try {
+        await refresh();
+      } finally {
+        if (icon) icon.classList.remove("fa-spin");
+        btn.disabled = false;
+      }
+    });
 
   function setMonthFilter(ym) {
     selectedYM = ym;
@@ -656,100 +809,296 @@ document.addEventListener("DOMContentLoaded", async function () {
     const workbook = new window.ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Cronograma");
 
-    // Columnas
-    worksheet.columns = [
-      { header: "Folio", key: "folio", width: 15 },
-      { header: "Tarea / Actividad", key: "titulo", width: 30 },
-      { header: "Lugar", key: "lugar", width: 25 },
+    // 1. Determinar el rango de fechas para la línea de tiempo
+    let minDate = null;
+    let maxDate = null;
+    tickets.forEach((t) => {
+      const start = moment(t.inicio).startOf("day");
+      const end = moment(t.fin).startOf("day");
+      if (!minDate || start.isBefore(minDate)) minDate = start.clone();
+      if (!maxDate || end.isAfter(maxDate)) maxDate = end.clone();
+    });
+
+    if (!minDate || !maxDate) {
+      minDate = moment().startOf("month");
+      maxDate = moment().endOf("month");
+    } else {
+      // Añadir un pequeño margen de días
+      minDate.subtract(2, "days");
+      maxDate.add(2, "days");
+    }
+
+    const totalDays = maxDate.diff(minDate, "days") + 1;
+
+    // 2. Definir las columnas base (iguales al Gantt en HTML)
+    const baseColumns = [
+      { header: "Tarea / Actividad", key: "titulo", width: 35 },
+      { header: "Lugar", key: "lugar", width: 20 },
       { header: "Responsable", key: "responsable", width: 20 },
       { header: "Costo", key: "costo", width: 15 },
       { header: "Clasificación", key: "clasificacion", width: 20 },
-      { header: "Tipo de Actividad", key: "tipoActividad", width: 25 },
-      { header: "Inicio", key: "inicio", width: 20 },
-      { header: "Fin", key: "fin", width: 20 },
-      { header: "Estado", key: "estado", width: 15 },
-      { header: "Prioridad", key: "prioridad", width: 15 },
+      { header: "Tipo de Actividad", key: "tipoActividad", width: 20 },
     ];
 
-    // Estilos de cabecera
-    worksheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-    worksheet.getRow(1).fill = {
+    // Añadir columnas para cada día de la línea de tiempo
+    const timelineColumns = [];
+    let currentDate = minDate.clone();
+    for (let i = 0; i < totalDays; i++) {
+      timelineColumns.push({
+        header: currentDate.format("DD"), // Día del mes
+        key: `day_${i}`,
+        width: 4, // Estrecho para simular celdas de diagrama
+      });
+      currentDate.add(1, "days");
+    }
+
+    worksheet.columns = [...baseColumns, ...timelineColumns];
+
+    // 3. Configurar cabeceras
+    // Fila 1: Meses (agrupados)
+    worksheet.insertRow(1, []);
+    const monthRow = worksheet.getRow(1);
+    let startColIndex = baseColumns.length + 1;
+    let currentMonth = minDate.month();
+    let monthStartCol = startColIndex;
+
+    currentDate = minDate.clone();
+    for (let i = 0; i < totalDays; i++) {
+      if (currentDate.month() !== currentMonth || i === totalDays - 1) {
+        const endCol =
+          i === totalDays - 1 && currentDate.month() === currentMonth
+            ? startColIndex + i
+            : startColIndex + i - 1;
+        if (endCol >= monthStartCol) {
+          const cell = monthRow.getCell(monthStartCol);
+          // Nombre del mes (ej: "Marzo 2026")
+          const monthName = currentDate
+            .clone()
+            .subtract(
+              i === totalDays - 1 && currentDate.month() === currentMonth
+                ? 0
+                : 1,
+              "days",
+            )
+            .format("MMMM YYYY");
+          cell.value = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+          cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FF092034" },
+          };
+          worksheet.mergeCells(1, monthStartCol, 1, endCol);
+        }
+        currentMonth = currentDate.month();
+        monthStartCol = startColIndex + i;
+      }
+      currentDate.add(1, "days");
+    }
+
+    // Estilos para la Fila 2 (Cabeceras de columnas base y Días)
+    const headerRow = worksheet.getRow(2);
+    headerRow.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    headerRow.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF334155" }, // Slate-700 similar to diagram header
+      fgColor: { argb: "FF092034" }, // Azul oscuro del header HTML
     };
+    headerRow.alignment = { horizontal: "center", vertical: "middle" };
 
-    // Datos
-    tickets.forEach((ticket) => {
-      const tipoActOrig = ticket.tipoActividad || "Preventivo";
-      const tipoAct =
-        tipoActOrig.charAt(0).toUpperCase() +
-        tipoActOrig.slice(1).toLowerCase();
-      const costoFormatted =
-        ticket.costo != null
-          ? new Intl.NumberFormat("es-MX", {
-              style: "currency",
-              currency: "MXN",
-            }).format(ticket.costo)
-          : "";
+    // Alinear a la izquierda la primera columna de Tarea
+    headerRow.getCell(1).alignment = { horizontal: "left", vertical: "middle" };
 
-      const row = worksheet.addRow({
-        folio: ticket.folio,
-        titulo: ticket.titulo,
-        lugar: ticket.lugar || "Sin lugar",
-        responsable: ticket.responsable,
-        costo: costoFormatted,
-        clasificacion: ticket.clasificacion || ticket.categoria,
-        tipoActividad: tipoAct,
-        inicio: moment(ticket.inicio).format("DD/MM/YYYY HH:mm"),
-        fin: moment(ticket.fin).format("DD/MM/YYYY HH:mm"),
-        estado: ticket.estado,
-        prioridad: ticket.prioridad,
-      });
+    // Evitar que el mes se sobreescriba en la fila 1 de las columnas base
+    worksheet.mergeCells(1, 1, 2, 1);
+    monthRow.getCell(1).value = "Tarea / Actividad";
+    monthRow.getCell(1).fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF092034" },
+    };
+    monthRow.getCell(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+    monthRow.getCell(1).alignment = { horizontal: "left", vertical: "middle" };
 
-      // Estilos de celda Estado (match CSS colors)
-      const estadoCell = row.getCell("estado");
-      let argbBg = "FFFFFFFF";
-      let argbFg = "FF0B1220";
-
-      const e = (ticket.estado || "").toLowerCase();
-      if (e.includes("complet")) {
-        // completed (verde lima)
-        argbBg = "FF84CC16";
-        argbFg = "FF0B1220";
-      } else if (e.includes("retras")) {
-        // delayed (rojo)
-        argbBg = "FFDC2626";
-        argbFg = "FFFFFFFF";
-      } else if (e.includes("progreso")) {
-        // in progress (ámbar)
-        argbBg = "FFF59E0B";
-        argbFg = "FF0B1220";
-      } else if (e.includes("cerrad")) {
-        // closed (azul marino oscuro)
-        argbBg = "FF0F172A";
-        argbFg = "FFFFFFFF";
-      } else if (e.includes("pend")) {
-        // pending (celeste)
-        argbBg = "FF0EA5E9";
-        argbFg = "FFFFFFFF";
-      } else {
-        // fallback
-        argbBg = "FF0EA5E9";
-        argbFg = "FFFFFFFF";
-      }
-
-      estadoCell.fill = {
+    for (let i = 2; i <= baseColumns.length; i++) {
+      worksheet.mergeCells(1, i, 2, i);
+      monthRow.getCell(i).value = baseColumns[i - 1].header;
+      monthRow.getCell(i).fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: argbBg },
+        fgColor: { argb: "FF092034" },
       };
-      estadoCell.font = {
-        color: { argb: argbFg },
-        bold: true,
+      monthRow.getCell(i).font = { bold: true, color: { argb: "FFFFFFFF" } };
+      monthRow.getCell(i).alignment = {
+        horizontal: "center",
+        vertical: "middle",
       };
-      estadoCell.alignment = { horizontal: "center" };
+    }
+
+    // 4. Agrupar tickets por área
+    const areas = {};
+    tickets.forEach((t) => {
+      const area = t.categoria || t.area || "General";
+      if (!areas[area]) areas[area] = [];
+      areas[area].push(t);
     });
+
+    // 5. Insertar filas
+    Object.keys(areas).forEach((areaName) => {
+      // Fila de grupo (Área)
+      const groupRow = worksheet.addRow({ titulo: areaName });
+      const groupCell = groupRow.getCell(1);
+      groupCell.font = { bold: true, size: 12, color: { argb: "FF1E293B" } };
+      groupCell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFF8FAFC" }, // Fondo gris muy claro
+      };
+      // Mezclar las celdas de información base para el grupo
+      worksheet.mergeCells(
+        groupRow.number,
+        1,
+        groupRow.number,
+        baseColumns.length,
+      );
+
+      // Colorear el resto de la fila del grupo
+      for (
+        let i = baseColumns.length + 1;
+        i <= baseColumns.length + totalDays;
+        i++
+      ) {
+        groupRow.getCell(i).fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FFF8FAFC" },
+        };
+        // Bordes sutiles para la cuadrícula
+        groupRow.getCell(i).border = {
+          left: { style: "thin", color: { argb: "FFE2E8F0" } },
+          right: { style: "thin", color: { argb: "FFE2E8F0" } },
+          bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+          top: { style: "thin", color: { argb: "FFE2E8F0" } },
+        };
+      }
+
+      // Filas de tareas
+      areas[areaName].forEach((ticket) => {
+        const tipoActOrig = ticket.tipoActividad || "Preventivo";
+        const tipoAct =
+          tipoActOrig.charAt(0).toUpperCase() +
+          tipoActOrig.slice(1).toLowerCase();
+        const costoFormatted =
+          ticket.costo != null
+            ? new Intl.NumberFormat("es-MX", {
+                style: "currency",
+                currency: "MXN",
+              }).format(ticket.costo)
+            : "";
+
+        const rowData = {
+          titulo: "   " + ticket.titulo, // Indentación
+          lugar: ticket.lugar || "Sin lugar",
+          responsable: ticket.responsable,
+          costo: costoFormatted,
+          clasificacion: ticket.clasificacion || ticket.categoria,
+          tipoActividad: tipoAct,
+        };
+
+        const row = worksheet.addRow(rowData);
+
+        // Estilo de texto de las columnas base
+        for (let i = 1; i <= baseColumns.length; i++) {
+          row.getCell(i).font = { color: { argb: "FF334155" } };
+          row.getCell(i).border = {
+            bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+          };
+          if (i > 1) row.getCell(i).alignment = { horizontal: "center" };
+        }
+        // Negrita para la tarea
+        row.getCell(1).font = { bold: true, color: { argb: "FF1E293B" } };
+
+        // Color del estado
+        let argbBg = "FF0EA5E9"; // default (pending)
+        const e = (ticket.estado || "").toLowerCase();
+        if (e.includes("complet"))
+          argbBg = "FF16A34A"; // verde
+        else if (e.includes("retras"))
+          argbBg = "FFDC2626"; // rojo
+        else if (e.includes("progreso"))
+          argbBg = "FFEAB308"; // amarillo/ambar
+        else if (e.includes("cerrad"))
+          argbBg = "FF0F172A"; // azul marino oscuro
+        else if (e.includes("pend")) argbBg = "FF3B82F6"; // azul default
+
+        // Llenar celdas de la línea de tiempo
+        const tStart = moment(ticket.inicio).startOf("day");
+        const tEnd = moment(ticket.fin).startOf("day");
+
+        currentDate = minDate.clone();
+        for (let i = 0; i < totalDays; i++) {
+          const cellCol = baseColumns.length + 1 + i;
+          const cell = row.getCell(cellCol);
+
+          // Bordes sutiles para la cuadrícula
+          cell.border = {
+            left: { style: "thin", color: { argb: "FFE2E8F0" } },
+            right: { style: "thin", color: { argb: "FFE2E8F0" } },
+            bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+            top: { style: "thin", color: { argb: "FFE2E8F0" } },
+          };
+
+          if (currentDate.isBetween(tStart, tEnd, null, "[]")) {
+            cell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: argbBg },
+            };
+          }
+          currentDate.add(1, "days");
+        }
+      });
+    });
+
+    // 6. Leyenda (opcional, al final)
+    worksheet.addRow([]);
+    const legendRow = worksheet.addRow(["Leyenda:"]);
+    legendRow.getCell(1).font = { bold: true };
+    worksheet.addRow([
+      "",
+      "Pendiente",
+      "En Progreso",
+      "Completado",
+      "Retrasado",
+      "Cerrado",
+    ]);
+    const colorRow = worksheet.addRow([""]);
+    colorRow.getCell(2).fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF3B82F6" },
+    };
+    colorRow.getCell(3).fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FFEAB308" },
+    };
+    colorRow.getCell(4).fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF16A34A" },
+    };
+    colorRow.getCell(5).fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FFDC2626" },
+    };
+    colorRow.getCell(6).fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF0F172A" },
+    };
 
     // Descargar
     const buffer = await workbook.xlsx.writeBuffer();

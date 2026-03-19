@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/buscar-anfitriones', [BusquedaController::class, 'buscarAnfitriones']);
         Route::get('/buscar-departamentos', [BusquedaController::class, 'buscarDepartamentos']);
         Route::get('/buscar-lugares', [BusquedaController::class, 'buscarLugares']);
+        Route::get('/buscar-areas', [BusquedaController::class, 'buscarAreas']);
         Route::get('/buscar-departamentosGenerales', [BusquedaController::class, 'buscarDepartamentosGeneral'])->name('buscar.departamentosGenerales');
         Route::get('/buscar-departamentoTickets', [BusquedaController::class, 'buscarDepartamentoTickets'])->name('buscar.departamentoTickets');
 

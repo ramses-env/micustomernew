@@ -113,11 +113,26 @@ class BusquedaController extends Controller
     
 
 
+    // Buscar areas por unidad
+    public function buscarAreas(Request $request)
+    {
+        $unidadId = session('unidad_id'); // Obtener la unidad para el usuario o el máster
+        $search = $request->input('search', '');
+
+        $areas = \App\Models\Area::where('unidad_idUnidad', $unidadId)
+            ->where('nombreArea', 'like', '%' . $search . '%')
+            ->select('idAreas as id', 'nombreArea as text')
+            ->get();
+
+        return response()->json($areas);
+    }
+
     // Buscar lugares
     public function buscarLugares(Request $request)
     {
         $unidadId = session('unidad_id'); // Obtener la unidad para el usuario o el máster
         $search = $request->input('search', '');
+        $areaId = $request->input('area_id', null);
 
         $lugares = HabitacionLugar::whereHas('area', function ($query) use ($unidadId) {
             $query->where('unidad_idUnidad', $unidadId);
@@ -126,7 +141,13 @@ class BusquedaController extends Controller
                 ->orWhereHas('area', function ($query) use ($search) {
                     $query->where('nombreArea', 'like', '%' . $search . '%');
                 });
-        })->get();
+        });
+
+        if ($areaId) {
+            $lugares->where('areas_idAreas', $areaId);
+        }
+
+        $lugares = $lugares->get();
 
         $lugares = $lugares->map(function ($lugar) {
             return [

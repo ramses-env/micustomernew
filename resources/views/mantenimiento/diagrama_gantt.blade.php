@@ -599,6 +599,114 @@
                 border-bottom: 1px solid #e2e8f0;
             }
 
+            /* Estilos profesionales para Select2 */
+            .select2-container--default .select2-selection--single {
+                background-color: #ffffff;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                height: 42px; /* Aumentado para dar espacio a la fuente más grande */
+                display: flex;
+                align-items: center;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+                box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            }
+            .select2-container--default .select2-selection--single:hover {
+                border-color: #94a3b8;
+            }
+            .select2-container--default.select2-container--focus .select2-selection--single,
+            .select2-container--default.select2-container--open .select2-selection--single {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+                outline: none;
+            }
+            .select2-container--default .select2-selection--single .select2-selection__rendered {
+                color: #334155;
+                font-size: 1.25rem; /* Aumentado a 1.25rem */
+                font-weight: 500;
+                padding-left: 12px;
+                padding-right: 30px;
+                line-height: normal;
+                width: 100%;
+            }
+            .select2-container--default .select2-selection--single .select2-selection__placeholder {
+                color: #64748b;
+            }
+            .select2-container--default .select2-selection--single .select2-selection__arrow {
+                height: 40px;
+                right: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .select2-container--default .select2-selection--single .select2-selection__arrow b {
+                border-color: #64748b transparent transparent transparent;
+                border-width: 6px 5px 0 5px; /* Flecha ligeramente más grande */
+                margin-top: 0;
+                position: relative;
+                top: auto;
+                left: auto;
+            }
+            .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+                border-color: transparent transparent #64748b transparent;
+                border-width: 0 5px 6px 5px; /* Flecha ligeramente más grande */
+            }
+            .select2-dropdown {
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+                overflow: hidden;
+                z-index: 9999;
+                padding-top: 4px;
+                padding-bottom: 4px;
+            }
+            .select2-search--dropdown .select2-search__field {
+                border: 1px solid #cbd5e1;
+                border-radius: 4px;
+                padding: 8px 12px;
+                font-size: 1.2rem; /* Aumentado a 1.2rem */
+                outline: none;
+                transition: border-color 0.2s;
+            }
+            .select2-search--dropdown .select2-search__field:focus {
+                border-color: #3b82f6;
+            }
+            .select2-container--default .select2-results__option {
+                padding: 10px 14px; /* Más padding para la fuente grande */
+                font-size: 1.2rem; /* Aumentado a 1.2rem */
+                color: #334155;
+                transition: background-color 0.15s ease;
+            }
+            .select2-container--default .select2-results__option--highlighted[aria-selected] {
+                background-color: #f1f5f9;
+                color: #0f172a;
+            }
+            .select2-container--default .select2-results__option[aria-selected=true] {
+                background-color: #e0f2fe;
+                color: #0284c7;
+                font-weight: 600;
+            }
+            .select2-container--default .select2-selection--single .select2-selection__clear {
+                height: 40px;
+                line-height: 40px;
+                margin-right: 28px;
+                color: #94a3b8;
+                font-size: 1.4rem; /* Botón de limpiar más grande */
+                font-weight: normal;
+                display: flex;
+                align-items: center;
+            }
+            .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+                color: #ef4444;
+            }
+
+            /* Removido el estilo que forzaba los botones a 38px para dejarlos en su tamaño original */
+            .header-section .controls .btn-action:hover,
+            .header-section .controls #filtroMes:hover {
+                border-color: #94a3b8 !important;
+                background-color: #f8fafc !important;
+            }
+
+
         </style>
         <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -615,6 +723,19 @@
         <div class="header-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 0 20px;">
             <h2 class="titulo-estadisticas" style="margin: 0; text-align: center; flex: 1;">Mantenimiento Preventivo</h2>
             <div class="controls" style="display:flex; gap:8px; align-items:center;">
+                <div style="min-width: 150px;">
+                    <select id="filtroArea" class="form-control" style="width: 100%;">
+                        <option value="">Área asociada</option>
+                    </select>
+                </div>
+                <div style="min-width: 150px;">
+                    <select id="filtroLugar" class="form-control" style="width: 100%;">
+                        <option value="">Nombre de lugar</option>
+                    </select>
+                </div>
+                <button class="btn-action" id="btnLimpiarFiltros" title="Limpiar filtros" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer; display: none;">
+                    <i class="fa-solid fa-filter-circle-xmark"></i>
+                </button>
                 <button class="btn-action" id="btnPrevMonth" title="Mes anterior" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
                     <i class="fa-solid fa-chevron-left"></i>
                 </button>
