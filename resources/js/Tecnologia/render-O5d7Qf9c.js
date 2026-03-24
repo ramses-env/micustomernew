@@ -287,7 +287,7 @@ const u = (o, e, a, s, t, r) => {
                         <input type="checkbox" id="toggleSwitch">
                         <span class="slider"></span>
                         </label>
-                        <label for="toggleSwitch">Programar para después</label>
+                        <label for="toggleSwitch">Tecnología Preventiva</label>
                 </div>
                 <div class="form-row hidden-event-programated" id="eventoProgramado">
                     <div class="form-group">

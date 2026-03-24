@@ -17,6 +17,12 @@
             <button class="filtroticket">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
+            <a href="{{ route('tecnologia.diagramaGantt') }}" id="linkToGantt">
+                <button class="estadisticas">
+                    <i class="fa-solid fa-chart-gantt"></i>
+                </button>
+            </a>
+
             <a data-url="{{ route('tecnologia.consultarEstadisticas') }}" id="linkToStatistics">
                 <button class="estadisticas">
                     <i class="fa-solid fa-chart-pie"></i>

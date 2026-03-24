@@ -190,11 +190,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [TecnologiaController::class, 'store'])->name('store');
         Route::get('/crear', [TecnologiaController::class, 'create'])->name('create');
         Route::post('/actualizar-estatus', [TecnologiaController::class, 'actualizarEstatus'])->name('actualizarEstatus');
+        Route::get('/diagrama-gantt', [TecnologiaController::class, 'diagramaGantt'])->name('diagramaGantt');
 
         // Reports
         Route::get('/estadisticas', [TecnologiaController::class, 'consultarEstadisticas'])->name('consultarEstadisticas');
         Route::get('/api/estadisticas', [TecnologiaController::class, 'tecnologiaEstadisticas']);
         Route::get('/export-excel', [TecnologiaController::class, 'exportExcel'])->name('exportExcel');
+        Route::get('/api/gantt-preventivo', [TecnologiaController::class, 'apiGanttPreventivo'])->name('api.gantt.preventivo');
 
         // Actions
         Route::prefix('{idModuloTi}')->group(function () {

@@ -31,6 +31,16 @@ public function index(Request $request)
     return view('tecnologia.index', compact('usuarioDepartamento', 'idUser', 'moduleRedirect'));
 }
 
+    public function diagramaGantt()
+    {
+        return view('tecnologia.diagrama_gantt');
+    }
+
+    public function apiGanttPreventivo()
+    {
+        return response()->json([]);
+    }
+
 // Método para visualizar un ticket TI reutilizando la lógica de obtenerTicketsTi
 public function visualizarTicketTi($idModuloTi)
 {

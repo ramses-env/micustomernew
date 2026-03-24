@@ -171,6 +171,7 @@ const b = (i, e, o, a, t, r) => {
           <div
               class="ticket ${c} 
     }">
+              ${i.tipo && i.tipo.toLowerCase() === "preventivo" ? '<span class="badge badge-preventivo">Preventivo</span>' : ""}
               <div class="folio">
                   <p class="folioTicket">${i.folioMantenimiento}</p>
               </div>

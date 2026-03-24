@@ -238,6 +238,49 @@ function $(b) {
               u = !0;
             }
           }),
+          (function () {
+            // Validación de costo/clasificación
+            let t = null;
+            const selByName = r.querySelector('input[name="clasificacion"]:checked');
+            if (selByName && selByName.value) t = selByName.value;
+            const i = r.querySelector("#clasifInterno"),
+              v = r.querySelector("#clasifExterno");
+            if (!t) {
+              i && i.checked && (t = "Interno");
+              v && v.checked && (t = "Externo");
+            }
+            const D =
+                r.querySelector("#costo_display") ||
+                r.querySelector('input[name="costoMXN"]') ||
+                r.querySelector('input[name="costo"]'),
+              O =
+                D && typeof D.value === "string"
+                  ? D.value.replace(/[^0-9.\-]/g, "")
+                  : D && D.value != null
+                    ? D.value
+                    : null;
+            const P =
+              O !== null && O !== "" && !isNaN(parseFloat(O))
+                ? parseFloat(O)
+                : null;
+            const toggle = document.getElementById("toggleSwitch"),
+              fecha = r.querySelector("#fecha_programada"),
+              preventivoUI = (toggle && toggle.checked) || (fecha && fecha.value) || !!D;
+            // Mostrar advertencias de costo según reglas
+            if (t) {
+              if (preventivoUI && P === null) {
+                e.push(f("costoRequerido"));
+                n = !1;
+              }
+              if (t === "Externo" && P !== null && !(P > 0)) {
+                e.push(f("costoExternoMayorCero"));
+                n = !1;
+              } else if (t === "Interno" && P !== null && P < 0) {
+                e.push(f("costoInternoNoNegativo"));
+                n = !1;
+              }
+            }
+          })(),
           n ? j() : c(e))
         : (e.push(
             "Estimado usuario, las habitaciones de la torre Piramide ahora cuentan con telefonos IP, por lo que no es posible asignar una etiqueta de teléfono a una habitación de la torre Piramide desde el modulo de Mantenimiento, por favor dirijase al módulo de Tecnología para realizar esta acción.",

@@ -31,3 +31,5 @@ vendor.zip
 public/hot
 public/build/
 resources/js/chunks/
+
+user.txt
