@@ -33,3 +33,4 @@ public/build/
 resources/js/chunks/
 
 user.txt
+/user.txt

@@ -1,6 +1,0 @@
-usuario: prueba.mi
-contraseña: C4lid4d$
-
-
-
-
