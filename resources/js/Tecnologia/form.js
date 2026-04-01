@@ -8,8 +8,11 @@ import "../chunks/erroresFormulario-mIV_7DkH.js";
 document.addEventListener("DOMContentLoaded", () => {
   var c, i;
   const g = document.querySelectorAll(".option");
-  (c = document.getElementById("form")) == null || c.getAttribute("data-user");
-  const n = document.getElementById("container").getAttribute("data-selected"),
+  const v =
+      (c = document.getElementById("form")) == null
+        ? void 0
+        : c.getAttribute("data-user"),
+    n = document.getElementById("container").getAttribute("data-selected"),
     f =
       (i = document.getElementById("form")) == null
         ? void 0
@@ -45,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
       e === "tecnologiaExterno"
         ? document.getElementById("form").getAttribute("data-url")
         : document.getElementById("form").getAttribute("data-url2");
-    (e === "tecnologiaExterno" ? (a = E(l)) : (a = x(l, f)),
+    (e === "tecnologiaExterno" ? (a = E(l)) : (a = x(l, v, f)),
       t.appendChild(a),
       w(y));
   }

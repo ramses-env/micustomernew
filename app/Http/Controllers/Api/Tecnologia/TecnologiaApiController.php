@@ -54,7 +54,7 @@ class TecnologiaApiController extends BaseController
     $tecnologiaController = new TecnologiaController();
     $tecnologiaController->actualizarEstatus();
     $tickets = ModuloTi::getTickets($filters);
-    $tickets = TicketFilter::filterByProgrammedWindow($tickets);
+    $tickets = collect(TicketFilter::filterByProgrammedWindow($tickets));
 
     // Añadir la clase de prioridad a cada ticket
     $tickets = $tickets->map(function ($ticket) use ($tecnologiaController) {

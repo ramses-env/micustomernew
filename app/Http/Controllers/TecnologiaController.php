@@ -9,9 +9,11 @@ use App\Models\Etiqueta;
 use App\Traits\DateTimeConvert;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -36,9 +38,84 @@ public function index(Request $request)
         return view('tecnologia.diagrama_gantt');
     }
 
-    public function apiGanttPreventivo()
+    public function apiGanttPreventivo(Request $request)
     {
-        return response()->json([]);
+        $unidadId = session('unidad_id');
+        $mes = $request->query('mes');
+        $filtrarPorMes = false;
+        $inicioMes = null;
+        $finMes = null;
+
+        if (is_string($mes)) {
+            try {
+                $dt = Carbon::createFromFormat('Y-m', $mes);
+                if ($dt && $dt->format('Y-m') === $mes) {
+                    $inicioMes = $dt->copy()->startOfMonth();
+                    $finMes = $dt->copy()->endOfMonth();
+                    $filtrarPorMes = true;
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        if (!$unidadId) {
+            return response()->json([]);
+        }
+
+        $tickets = ModuloTi::getTickets(['unidadId' => $unidadId]);
+
+        $items = collect($tickets)
+            ->filter(function ($ticket) {
+                $esPreventivo = isset($ticket->tipo) && strcasecmp((string) $ticket->tipo, 'Preventivo') === 0;
+                $tieneCompromiso = !empty($ticket->fCompromisoTi);
+                return $esPreventivo || $tieneCompromiso;
+            })
+            ->map(function ($ticket) {
+                $base = !empty($ticket->fCompromisoTi)
+                    ? Carbon::parse($ticket->fCompromisoTi)
+                    : Carbon::parse($ticket->fCreacionTi);
+                $inicio = $base->copy()->startOfDay();
+                $fin = $base->copy()->endOfDay();
+                $tipoActividad = $ticket->tipoActividad ?? null;
+                $tipoActividadNorm = $tipoActividad ? strtoupper(trim($tipoActividad)) : null;
+
+                if ($tipoActividadNorm === 'MANTENIEMINTO') {
+                    $tipoActividadNorm = 'MANTENIMIENTO';
+                }
+
+                return [
+                    'id' => 'TI-' . $ticket->idModuloTi,
+                    'folio' => $ticket->folioTi,
+                    'titulo' => $ticket->nombreEtiqueta ?? $ticket->comentarioTi ?? 'Tarea',
+                    'categoria' => $ticket->nombreArea ?? 'General',
+                    'estado' => $ticket->estatusTi ?? 'Pendiente',
+                    'responsable' => $ticket->nombreAnfitrion ?? 'Sin asignar',
+                    'inicio' => $inicio->toDateTimeString(),
+                    'fin' => $fin->toDateTimeString(),
+                    'prioridad' => $ticket->prioridadTi ?? '',
+                    'tipo' => 'range',
+                    'lugar' => $ticket->nombreHL ?? '',
+                    'clasificacion' => $ticket->clasificacion ?? 'Interno',
+                    'tipoActividad' => $tipoActividadNorm,
+                    'costo' => $ticket->costoMXN ?? null,
+                ];
+            })
+            ->values();
+
+        if ($filtrarPorMes && $inicioMes && $finMes) {
+            $items = $items->filter(function ($item) use ($inicioMes, $finMes) {
+                try {
+                    $inicio = Carbon::parse($item['inicio']);
+                    $fin = Carbon::parse($item['fin']);
+                } catch (\Throwable $e) {
+                    return false;
+                }
+
+                return $inicio->lte($finMes) && $fin->gte($inicioMes);
+            })->values();
+        }
+
+        return response()->json($items);
     }
 
 // Método para visualizar un ticket TI reutilizando la lógica de obtenerTicketsTi
@@ -55,6 +132,28 @@ public function visualizarTicketTi($idModuloTi)
 
 
     return response()->json(['ticket' => $ticket]);
+}
+
+public function downloadEvidencia(Request $request, $idModuloTi, $filename)
+{
+    try {
+        $filePath = storage_path('app/evidencias/' . $filename);
+
+        if (!File::exists($filePath)) {
+            return response()->json(['error' => 'Archivo de evidencia no encontrado'], 404);
+        }
+
+        $base64 = base64_encode(File::get($filePath));
+        $mimeType = File::mimeType($filePath);
+
+        return response()->json([
+            'base64' => $base64,
+            'mimeType' => $mimeType,
+            'filename' => $filename,
+        ]);
+    } catch (\Throwable $th) {
+        return response()->json(['error' => $th->getMessage()], 500);
+    }
 }
 
    // Función para contar los estados de los ticketsTi o registros
@@ -115,37 +214,125 @@ public function visualizarTicketTi($idModuloTi)
     public function store(Request $request)
 {
     try {
-        // Validación de los campos necesarios
         $validated = $request->validate([
             'idHL' => 'required|exists:habitacionlugar,idHL',
             'etiquetaTi' => 'required|exists:etiqueta,idEtiqueta',
             'prioridadTi' => 'required|string',
-            'comentarioTi' => 'nullable|string|max:500', // Campo opcional
+            'comentarioTi' => 'nullable|string|max:200',
+            'evidenciaTi' => 'nullable|mimes:jpeg,png,pdf|max:2048',
+            'fecha_programada' => 'nullable|date',
+            'hora_programada' => 'nullable|integer|min:0|max:23',
+            'minuto' => 'nullable|integer|min:0|max:59',
+            'tipoActividad' => 'nullable|string|max:100',
+            'clasificacion' => 'nullable|in:Interno,Externo',
+            'tipoTrabajo' => 'nullable|in:Correctivo,Preventivo',
         ]);
 
-        $unidadId = session('unidad_id'); // Obtener la unidad para el usuario o el máster
+        $unidadId = session('unidad_id');
 
-        
         if (!$unidadId) {
             return back()->withErrors(['error' => 'No se encontró una unidad válida.']);
         }
 
-        // Crear el nuevo ticket con datos validados
+        $folioTicket = $this->generarFolioTi($unidadId);
+        $evidenciaNombre = null;
+
+        if ($request->hasFile('evidenciaTi')) {
+            if (!Storage::exists('evidencias')) {
+                Storage::makeDirectory('evidencias');
+            }
+
+            $unidad = DB::table('unidad')->where('idUnidad', $unidadId)->first();
+            $unidadInicial = $unidad ? substr($unidad->nombreUnidad, 0, 3) : 'UNI';
+            $extension = $request->file('evidenciaTi')->getClientOriginalExtension();
+            $evidenciaNombre = 'Tecnologia_evidencias_' . $unidadInicial . '_' . $folioTicket . '.' . $extension;
+
+            Storage::putFileAs('evidencias', $request->file('evidenciaTi'), $evidenciaNombre);
+        }
+
+        $clasificacion = $request->input('clasificacion');
+        if (!$clasificacion) {
+            if ($request->has('clasifInterno')) {
+                $clasificacion = 'Interno';
+            } elseif ($request->has('clasifExterno')) {
+                $clasificacion = 'Externo';
+            }
+        }
+
+        $fechaProgramada = $request->input('fecha_programada');
+        $horaProgramada = $request->input('hora_programada');
+        $minProgramado = $request->input('minuto');
+        $tipoActividad = $request->input('tipoActividad');
+        $costoRaw = $request->input('costoMXN', $request->input('costo', $request->input('costo_display')));
+        $costoStr = is_string($costoRaw) ? preg_replace('/[^0-9\.\-]/', '', $costoRaw) : $costoRaw;
+        $costoVal = ($costoStr !== null && $costoStr !== '') ? (float) $costoStr : null;
+        $preventivoSolicitado = $request->input('tipoTrabajo') === 'Preventivo'
+            || !empty($fechaProgramada)
+            || !empty($clasificacion)
+            || !empty($tipoActividad);
+
         $ticketTi = new ModuloTi([
-            'folioTi' => $this->generarFolioTi($unidadId),
+            'folioTi' => $folioTicket,
             'estatusTi' => 'Pendiente',
             'prioridadTi' => $validated['prioridadTi'],
             'fCreacionTi' => now(),
+            'evidenciaTi' => $evidenciaNombre,
             'etiqueta_idEtiqueta' => $validated['etiquetaTi'],
             'usuario_idUsuario' => Auth::id(),
             'habitacionLugar_idHL' => $validated['idHL'],
-            'comentarioTi' => $request->input('comentarioTi'), // Guardar comentario opcional
-            'tipo' => $request->input('tipoTrabajo','Correctivo')
+            'comentarioTi' => $request->input('comentarioTi'),
+            'tipo' => 'Correctivo',
+            'clasificacion' => $clasificacion ?: 'Interno',
         ]);
+
+        if ($tipoActividad) {
+            $ticketTi->tipoActividad = $tipoActividad;
+        }
+
+        if ($costoVal !== null && $costoVal >= 0) {
+            $ticketTi->costoMXN = $costoVal;
+        }
+
+        if ($preventivoSolicitado) {
+            if (empty($fechaProgramada)) {
+                return back()->withErrors(['fecha_programada' => 'La fecha programada es requerida para tickets preventivos.'])->withInput();
+            }
+
+            if (empty($clasificacion)) {
+                return back()->withErrors(['clasificacion' => 'La clasificación es requerida para tickets preventivos.'])->withInput();
+            }
+
+            if (empty($tipoActividad)) {
+                return back()->withErrors(['tipoActividad' => 'El tipo de actividad es requerido para tickets preventivos.'])->withInput();
+            }
+
+            if ($costoVal === null) {
+                return back()->withErrors(['costo' => 'El costo es requerido para tickets preventivos.'])->withInput();
+            }
+
+            if ($clasificacion === 'Externo' && $costoVal <= 0) {
+                return back()->withErrors(['costo' => 'Para clasificación Externo el costo debe ser mayor a 0.'])->withInput();
+            }
+
+            if ($clasificacion === 'Interno' && $costoVal < 0) {
+                return back()->withErrors(['costo' => 'Para clasificación Interno el costo no puede ser negativo.'])->withInput();
+            }
+
+            try {
+                $dt = new \DateTime($fechaProgramada);
+                $hora = is_null($horaProgramada) || $horaProgramada === '' ? 9 : (int) $horaProgramada;
+                $min = is_null($minProgramado) || $minProgramado === '' ? 0 : (int) $minProgramado;
+                $dt->setTime($hora, $min);
+                $ticketTi->fCompromisoTi = $dt->format('Y-m-d H:i:s');
+                $ticketTi->tipo = 'Preventivo';
+            } catch (\Exception $e) {
+                return back()->withErrors(['fecha_programada' => 'No se pudo procesar la fecha programada del ticket preventivo.'])->withInput();
+            }
+        }
 
         $ticketTi->save();
 
-        return redirect()->route('tecnologia.index')->with('message', 'Ticket TI creado correctamente');
+        return redirect()->route('tecnologia.index', ['origin' => 'tecnologiaInterno'])->with('message', 'Ticket TI creado correctamente');
     } catch (\Exception $e) {
         return back()->withErrors(['error' => 'Hubo un problema al crear el ticket: ' . $e->getMessage()]);
     }

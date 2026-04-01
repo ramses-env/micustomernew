@@ -1,7 +1,41 @@
 import { o as m } from "./retrasados-CLC7ulZq.js";
+function y(i, a, o) {
+  fetch(`/api/${o}/download-evidencia/${a}/${i}`)
+    .then((t) => {
+      if (!t.ok) throw new Error(`Error ${t.status}: ${t.statusText}`);
+      return t.json();
+    })
+    .then((t) => {
+      const n = atob(t.base64),
+        e = new Array(n.length);
+      for (let r = 0; r < n.length; r++) e[r] = n.charCodeAt(r);
+      const s = new Uint8Array(e),
+        l = new Blob([s], { type: t.mimeType }),
+        c = URL.createObjectURL(l),
+        d = document.createElement("a");
+      ((d.href = c),
+        d.setAttribute("download", t.filename),
+        document.body.appendChild(d),
+        d.click(),
+        document.body.removeChild(d),
+        URL.revokeObjectURL(c));
+    })
+    .catch((t) => console.error("Error al descargar el archivo de evidencia:", t.message));
+}
 function f(i) {
   const a = i.ticket,
-    o = `
+    o =
+      a.nombreArea && a.nombreHL
+        ? `${a.nombreArea} - ${a.nombreHL}`
+        : "Habitación o Lugar no asignado",
+    t = a.fCompromisoTi ? new Date(a.fCompromisoTi) : null,
+    n = a.costoMXN != null && a.costoMXN !== ""
+      ? new Intl.NumberFormat("es-MX", {
+          style: "currency",
+          currency: "MXN",
+        }).format(Number(a.costoMXN))
+      : "Sin capturar",
+    e = `
           <h1>Ticket TI - <span style="color: var(--azul);">${a.folioTi}</span></h1>
           <div class="modal_body">
   
@@ -19,10 +53,7 @@ function f(i) {
               </span>
           </p>
           <p><strong>Tipo de Trabajo:</strong> ${a.tipo || "Desconocido"}</p>
-          <p><strong>Lugar:</strong> 
-              ${a.nombreHL ? a.nombreHL : "Sin habitación"} - 
-              ${a.nombreArea ? a.nombreArea : "Sin área"}
-          </p>
+          <p><strong>Lugar:</strong> ${o}</p>
   
           <p><strong>Etiqueta:</strong> 
               ${a.nombreEtiqueta ? a.nombreEtiqueta : "Sin etiqueta"}
@@ -32,19 +63,30 @@ function f(i) {
               ${a.nombreDepartamentoTicket ? a.nombreDepartamentoTicket : "Sin departamento"}
           </p>
   
-          <p><strong>Fecha:</strong> ${new Date(a.fCreacionTi).toLocaleDateString()}</p>
-          <p><strong>Hora:</strong> ${new Date(a.fCreacionTi).toLocaleTimeString()}</p>
-  
+          <p><strong>Fecha de Creación:</strong> ${a.fCreacionTi ? new Date(a.fCreacionTi).toLocaleDateString() : "Sin capturar"}</p>
+          <p><strong>Hora de Creación:</strong> ${a.fCreacionTi ? new Date(a.fCreacionTi).toLocaleTimeString() : "Sin capturar"}</p>
+          <p><strong>Fecha de Compromiso:</strong> ${t ? t.toLocaleDateString() : "Sin compromiso"}</p>
+          <p><strong>Hora de Compromiso:</strong> ${t ? t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Sin compromiso"}</p>
           <p><strong>Anfitrión a cargo:</strong> ${a.nombreAnfitrion ? a.nombreAnfitrion : "Sin asignar"}</p>
-          
+          <p><strong>Clasificación:</strong> ${a.clasificacion ? a.clasificacion : "Sin capturar"}</p>
+          <p><strong>Tipo de Actividad:</strong> ${a.tipoActividad ? a.tipoActividad : "Sin capturar"}</p>
+          <p><strong>Costo:</strong> ${n}</p>
           <p><strong>Comentario:</strong> ${a.comentarioTi ? a.comentarioTi : "Sin capturar"}</p>
-
-                  <p><strong>Comentario Final:</strong> ${a.comentarioFinalTi ? a.comentarioFinalTi : "Sin capturar"}</p>
-
-          
+          <p><strong>Comentario Final:</strong> ${a.comentarioFinalTi ? a.comentarioFinalTi : "Sin capturar"}</p>
+          <p><strong>Evidencia:</strong></p>
+          ${
+            a.evidenciaTi
+              ? `
+            <button id="descargar-evidencia-ti" class="btn-descargar-evidencia">
+                <i class="fa fa-download" style="margin-right: 5px;"></i> Descargar Evidencia
+            </button>`
+              : "<p><em>No hay evidencia disponible para este ticket de tecnología.</em></p>"
+          }
           </div>
       `;
-  document.querySelector(".modal-content").innerHTML = o;
+  document.querySelector(".modal-content").innerHTML = e;
+  const s = document.getElementById("descargar-evidencia-ti");
+  s && s.addEventListener("click", () => y(a.evidenciaTi, a.idModuloTi, "tecnologia"));
 }
 const g = (i, a, o, t, n, e, s) => {
     const r = {
@@ -70,12 +112,14 @@ const g = (i, a, o, t, n, e, s) => {
   b = (i, a, o, t) => {
     const n = document.createElement("div"),
       e = new Date(i.fCreacionTi),
-      s = i.estatusTi.toLowerCase().replace(/\s+/g, "");
+      s = i.fCompromisoTi ? new Date(i.fCompromisoTi) : null,
+      h = i.estatusTi.toLowerCase().replace(/\s+/g, "");
     n.innerHTML = `
        <div class="ticket-container" data-folio="${i.folioTi}">
           <div
-              class="ticket ${s} 
+              class="ticket ${h} 
     }">
+              ${i.tipo && i.tipo.toLowerCase() === "preventivo" ? '<span class="badge badge-preventivo">Preventivo</span>' : ""}
               <div class="folio">
                   <p class="folioTicket">${i.folioTi}</p>
               </div>
@@ -106,10 +150,10 @@ const g = (i, a, o, t, n, e, s) => {
                 <p class="${i.clasePrioridad}">Prioridad: <i
                       class="fa-solid fa-triangle-exclamation"></i> ${i.prioridadTi}</p>
                 <div class="linea-divisorsa"></div>
-                  <p class="fcreacionGlitch">
-                            <i class="fa-solid fa-comment-dots"></i> Comentario:
-                            ${i.comentarioTi ? i.comentarioTi.substring(0, 16) + "..." : "Sin comentario"}
-                        </p>
+                <p class="fcompromisoMantenimiento">
+                    <i class="fa-solid fa-calendar-check"></i> Fecha de Compromiso:
+                    ${s ? s.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "Sin fecha de compromiso"}
+                </p>
               </div>
 
               <div class="acciones">

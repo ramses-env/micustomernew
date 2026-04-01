@@ -794,6 +794,106 @@
                 margin-top: 3px;
             }
 
+            .price-range-filter {
+                width: min(320px, 100%);
+                min-width: 260px;
+                padding: 12px 14px;
+                border: 1px solid #cbd5e1;
+                border-radius: 14px;
+                background: #f8fafc;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                box-sizing: border-box;
+            }
+            .price-range-title {
+                font-size: 0.95rem;
+                font-weight: 700;
+                color: #0f172a;
+                line-height: 1;
+            }
+            .price-range-values {
+                font-size: 1.15rem;
+                font-weight: 800;
+                color: #0f172a;
+                line-height: 1.2;
+            }
+            .price-range-slider {
+                --range-left: 0%;
+                --range-right: 100%;
+                position: relative;
+                height: 42px;
+                display: flex;
+                align-items: center;
+            }
+            .price-range-slider-track {
+                position: absolute;
+                left: 0;
+                right: 0;
+                height: 12px;
+                border-radius: 999px;
+                background: #d1d5db;
+            }
+            .price-range-slider-fill {
+                position: absolute;
+                left: var(--range-left);
+                width: calc(var(--range-right) - var(--range-left));
+                height: 12px;
+                border-radius: 999px;
+                background: #2b6cb0;
+            }
+            .price-range-slider input[type="range"] {
+                -webkit-appearance: none;
+                appearance: none;
+                pointer-events: none;
+                position: absolute;
+                left: 0;
+                width: 100%;
+                height: 42px;
+                margin: 0;
+                background: transparent;
+            }
+            .price-range-slider input[type="range"]::-webkit-slider-runnable-track {
+                height: 12px;
+                background: transparent;
+            }
+            .price-range-slider input[type="range"]::-moz-range-track {
+                height: 12px;
+                background: transparent;
+                border: none;
+            }
+            .price-range-slider input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                pointer-events: auto;
+                width: 24px;
+                height: 24px;
+                margin-top: -6px;
+                border-radius: 50%;
+                border: 5px solid #2b6cb0;
+                background: #ffffff;
+                box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+                cursor: pointer;
+            }
+            .price-range-slider input[type="range"]::-moz-range-thumb {
+                pointer-events: auto;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                border: 5px solid #2b6cb0;
+                background: #ffffff;
+                box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+                cursor: pointer;
+            }
+            .price-range-slider input[type="range"]:disabled::-webkit-slider-thumb {
+                border-color: #94a3b8;
+                cursor: not-allowed;
+            }
+            .price-range-slider input[type="range"]:disabled::-moz-range-thumb {
+                border-color: #94a3b8;
+                cursor: not-allowed;
+            }
+
         </style>
         <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -834,6 +934,16 @@
                         </svg>
                     </button>
                 </form>
+                <div class="price-range-filter" id="priceRangeFilter">
+                    <div class="price-range-title">Precio</div>
+                    <div class="price-range-values" id="priceRangeValues">$0 - $0</div>
+                    <div class="price-range-slider" id="priceRangeSlider">
+                        <div class="price-range-slider-track"></div>
+                        <div class="price-range-slider-fill"></div>
+                        <input id="filtroPrecioMin" type="range" min="0" max="0" step="1" value="0" aria-label="Precio mínimo">
+                        <input id="filtroPrecioMax" type="range" min="0" max="0" step="1" value="0" aria-label="Precio máximo">
+                    </div>
+                </div>
                 <button class="btn-action" id="btnLimpiarFiltros" title="Limpiar filtros" style="background:none; border:1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; cursor: pointer; display: none;">
                     <i class="fa-solid fa-filter-circle-xmark"></i>
                 </button>

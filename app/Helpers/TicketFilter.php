@@ -222,6 +222,8 @@ class TicketFilter
             $programmedDateStr = $ticket->fecha_programada;
         } elseif (!empty($ticket->fCompromisoMantenimiento)) {
             $programmedDateStr = $ticket->fCompromisoMantenimiento;
+        } elseif (!empty($ticket->fCompromisoTi)) {
+            $programmedDateStr = $ticket->fCompromisoTi;
         }
 
         if (isset($ticket->tipo) && mb_strtolower($ticket->tipo) === 'preventivo' && $programmedDateStr) {

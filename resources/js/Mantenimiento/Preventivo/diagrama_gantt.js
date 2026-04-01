@@ -40,11 +40,167 @@ document.addEventListener("DOMContentLoaded", async function () {
   // Variables para filtros de area y lugar
   let selectedAreaName = "";
   let selectedLugarName = "";
+  let selectedPrecioMin = null;
+  let selectedPrecioMax = null;
+  let absolutePrecioMin = 0;
+  let absolutePrecioMax = 0;
   const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
+  const inputPrecioMin = document.getElementById("filtroPrecioMin");
+  const inputPrecioMax = document.getElementById("filtroPrecioMax");
+  const priceRangeSlider = document.getElementById("priceRangeSlider");
+  const priceRangeValues = document.getElementById("priceRangeValues");
+  const currencyFormatter = new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    maximumFractionDigits: 0,
+  });
+
+  function parsePrice(value) {
+    if (value == null || value === "") return null;
+    const normalized = Number.parseFloat(String(value).replace(/[^0-9.-]/g, ""));
+    return Number.isFinite(normalized) ? normalized : null;
+  }
+
+  function formatPrice(value) {
+    return currencyFormatter.format(value || 0);
+  }
+
+  function setPriceSliderBounds(ticketList) {
+    const prices = ticketList
+      .map((ticket) => parsePrice(ticket.costo))
+      .filter((price) => price != null);
+
+    if (prices.length === 0) {
+      absolutePrecioMin = 0;
+      absolutePrecioMax = 0;
+      selectedPrecioMin = null;
+      selectedPrecioMax = null;
+
+      if (inputPrecioMin) {
+        inputPrecioMin.min = "0";
+        inputPrecioMin.max = "0";
+        inputPrecioMin.value = "0";
+        inputPrecioMin.disabled = true;
+      }
+
+      if (inputPrecioMax) {
+        inputPrecioMax.min = "0";
+        inputPrecioMax.max = "0";
+        inputPrecioMax.value = "0";
+        inputPrecioMax.disabled = true;
+      }
+
+      renderPriceRange();
+      return;
+    }
+
+    absolutePrecioMin = Math.floor(Math.min(...prices));
+    absolutePrecioMax = Math.ceil(Math.max(...prices));
+
+    if (selectedPrecioMin != null) {
+      selectedPrecioMin = Math.min(
+        Math.max(selectedPrecioMin, absolutePrecioMin),
+        absolutePrecioMax
+      );
+    }
+
+    if (selectedPrecioMax != null) {
+      selectedPrecioMax = Math.max(
+        Math.min(selectedPrecioMax, absolutePrecioMax),
+        absolutePrecioMin
+      );
+    }
+
+    const currentMin = selectedPrecioMin ?? absolutePrecioMin;
+    const currentMax = selectedPrecioMax ?? absolutePrecioMax;
+
+    if (inputPrecioMin) {
+      inputPrecioMin.min = String(absolutePrecioMin);
+      inputPrecioMin.max = String(absolutePrecioMax);
+      inputPrecioMin.value = String(Math.min(currentMin, currentMax));
+      inputPrecioMin.disabled = false;
+    }
+
+    if (inputPrecioMax) {
+      inputPrecioMax.min = String(absolutePrecioMin);
+      inputPrecioMax.max = String(absolutePrecioMax);
+      inputPrecioMax.value = String(Math.max(currentMin, currentMax));
+      inputPrecioMax.disabled = false;
+    }
+
+    renderPriceRange();
+  }
+
+  function renderPriceRange() {
+    const currentMin = selectedPrecioMin ?? absolutePrecioMin;
+    const currentMax = selectedPrecioMax ?? absolutePrecioMax;
+
+    if (priceRangeValues) {
+      priceRangeValues.textContent = `${formatPrice(currentMin)} - ${formatPrice(
+        currentMax
+      )}`;
+    }
+
+    if (inputPrecioMin) {
+      inputPrecioMin.value = String(currentMin);
+    }
+
+    if (inputPrecioMax) {
+      inputPrecioMax.value = String(currentMax);
+    }
+
+    if (priceRangeSlider) {
+      const denominator = Math.max(absolutePrecioMax - absolutePrecioMin, 1);
+      const left = ((currentMin - absolutePrecioMin) / denominator) * 100;
+      const right = ((currentMax - absolutePrecioMin) / denominator) * 100;
+
+      priceRangeSlider.style.setProperty("--range-left", `${left}%`);
+      priceRangeSlider.style.setProperty("--range-right", `${right}%`);
+    }
+
+    if (inputPrecioMin && inputPrecioMax) {
+      inputPrecioMin.style.zIndex = currentMin >= currentMax ? "4" : "3";
+      inputPrecioMax.style.zIndex = currentMin >= currentMax ? "3" : "4";
+    }
+  }
+
+  function syncPriceFilterFromInputs(changedInput) {
+    if (!inputPrecioMin || !inputPrecioMax) return;
+
+    let nextMin = Number.parseFloat(inputPrecioMin.value);
+    let nextMax = Number.parseFloat(inputPrecioMax.value);
+
+    if (!Number.isFinite(nextMin)) nextMin = absolutePrecioMin;
+    if (!Number.isFinite(nextMax)) nextMax = absolutePrecioMax;
+
+    if (changedInput === "min" && nextMin > nextMax) {
+      nextMax = nextMin;
+    }
+
+    if (changedInput === "max" && nextMax < nextMin) {
+      nextMin = nextMax;
+    }
+
+    nextMin = Math.max(absolutePrecioMin, Math.min(nextMin, absolutePrecioMax));
+    nextMax = Math.max(absolutePrecioMin, Math.min(nextMax, absolutePrecioMax));
+
+    selectedPrecioMin = nextMin <= absolutePrecioMin ? null : nextMin;
+    selectedPrecioMax = nextMax >= absolutePrecioMax ? null : nextMax;
+
+    renderPriceRange();
+    toggleBtnLimpiarFiltros();
+    refreshLocalFilter();
+  }
 
   function toggleBtnLimpiarFiltros() {
     if (btnLimpiarFiltros) {
-      if (selectedAreaName || selectedLugarName || searchTerm) {
+      if (
+        selectedAreaName ||
+        selectedLugarName ||
+        searchTerm ||
+        selectedPrecioMin != null ||
+        selectedPrecioMax != null
+      ) {
         btnLimpiarFiltros.style.display = "inline-block";
       } else {
         btnLimpiarFiltros.style.display = "none";
@@ -60,9 +216,12 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
       selectedAreaName = "";
       selectedLugarName = "";
+      selectedPrecioMin = null;
+      selectedPrecioMax = null;
       searchTerm = "";
       const searchInput = document.querySelector(".gantt-search-input");
       if (searchInput) searchInput.value = "";
+      renderPriceRange();
       toggleBtnLimpiarFiltros();
       refreshLocalFilter();
     });
@@ -90,6 +249,18 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
     searchForm.addEventListener("submit", (e) => {
       e.preventDefault();
+    });
+  }
+
+  if (inputPrecioMin) {
+    inputPrecioMin.addEventListener("input", () => {
+      syncPriceFilterFromInputs("min");
+    });
+  }
+
+  if (inputPrecioMax) {
+    inputPrecioMax.addEventListener("input", () => {
+      syncPriceFilterFromInputs("max");
     });
   }
 
@@ -289,6 +460,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       costo: t.costo ?? null,
     };
   });
+  setPriceSliderBounds(allTickets);
   let tickets = filterTickets(allTickets);
 
   function filterTickets(ticketList) {
@@ -296,6 +468,9 @@ document.addEventListener("DOMContentLoaded", async function () {
       let matchArea = true;
       let matchLugar = true;
       let matchSearch = true;
+      let matchPrecioMin = true;
+      let matchPrecioMax = true;
+      const costoTicket = parsePrice(t.costo);
 
       if (selectedAreaName) {
         matchArea = t.categoria === selectedAreaName;
@@ -314,8 +489,14 @@ document.addEventListener("DOMContentLoaded", async function () {
         ].map(s => (s || "").toLowerCase()).join(" ");
         matchSearch = terms.every(term => searchIn.includes(term));
       }
+      if (selectedPrecioMin != null) {
+        matchPrecioMin = costoTicket != null && costoTicket >= selectedPrecioMin;
+      }
+      if (selectedPrecioMax != null) {
+        matchPrecioMax = costoTicket != null && costoTicket <= selectedPrecioMax;
+      }
 
-      return matchArea && matchLugar && matchSearch;
+      return matchArea && matchLugar && matchSearch && matchPrecioMin && matchPrecioMax;
     });
   }
 
@@ -666,6 +847,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         };
       });
 
+      setPriceSliderBounds(allTickets);
       refreshLocalFilter();
     } finally {
       isRefreshing = false;

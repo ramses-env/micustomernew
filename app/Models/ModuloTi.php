@@ -20,14 +20,17 @@ class ModuloTi extends Model
 
     // Atributos asignables
     protected $fillable = [
-        'folioTi', 'estatusTi', 'estatusPrevioTi', 'prioridadTi', 'fCreacionTi', 'evidenciaTi', 
-        'usuarioAsignadoTi', 'usuario_idUsuario', 'etiqueta_idEtiqueta', 'habitacionLugar_idHL', 'tiempoProduccionTi', 'comentarioTi','fCompletadoTi', 'tipo'
+        'folioTi', 'estatusTi', 'estatusPrevioTi', 'prioridadTi', 'fCreacionTi', 'fCompromisoTi', 'evidenciaTi',
+        'usuarioAsignadoTi', 'usuario_idUsuario', 'etiqueta_idEtiqueta', 'habitacionLugar_idHL', 'tiempoProduccionTi', 'comentarioTi', 'fCompletadoTi', 'tipo',
+        'clasificacion', 'tipoActividad', 'costoMXN'
     ];
 
 
     protected $casts = [
         'fCreacionTi' => 'datetime', // Asegura que se convierta a Carbon automáticamente
+        'fCompromisoTi' => 'datetime',
         'fCompletadoTi' => 'datetime',
+        'costoMXN' => 'decimal:2',
     ];
     
 

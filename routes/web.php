@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/unidadNegocio', [UnidadNegocioController::class, 'index'])->name('unidadNegocio');
     Route::post('/unidadNegocio', [UnidadNegocioController::class, 'selectUnidad'])->name('selectUnidad');
     Route::get('/bienvenida', [BienvenidaController::class, 'index'])->name('bienvenida');
+    Route::view('/ama-llaves', 'ama-llaves.index')->name('ama-llaves.index');
 
     // --- API / SEARCH ENDPOINTS ---
     Route::prefix('api')->group(function () {
@@ -67,6 +68,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/lost-found/download-evidencia/{idmoduloLyf}/{filename}', [LostAndFoundController::class, 'downloadEvidencia'])->name('lost-found.downloadEvidencia');
         Route::get('/glitch/download-evidencia/{idmoduloGlitch}/{filename}', [GlitchController::class, 'downloadEvidencia'])->name('glitch.downloadEvidencia');
         Route::get('/mantenimiento/download-evidencia/{idmoduloMantenimiento}/{filename}', [MantenimientoController::class, 'downloadEvidencia'])->name('mantenimiento.downloadEvidencia');
+        Route::get('/tecnologia/download-evidencia/{idModuloTi}/{filename}', [TecnologiaController::class, 'downloadEvidencia'])->name('tecnologia.downloadEvidencia');
 
         // Testing
         Route::get('/test', function () {
